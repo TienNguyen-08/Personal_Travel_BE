@@ -1,6 +1,18 @@
-# Personal Travel Planner — agent workspace
+# Personal Travel Planner — Java backend
 
-The Java backend is planned in [BE_JAVA_MASTER_PLAN.md](docs/BE_JAVA_MASTER_PLAN.md). No application code exists yet. [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) summarizes scope, architecture, decisions, and the next implementation task.
+The first Spring Boot service skeleton is in [backend-java](backend-java). [BE_JAVA_MASTER_PLAN.md](docs/BE_JAVA_MASTER_PLAN.md) defines the remaining work, and [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) summarizes the architecture and next task.
+
+## Run the backend
+
+Install JDK 21 and set `JAVA_HOME` to it. The checked-in Gradle Wrapper downloads Gradle 8.14.6 on first use.
+
+```sh
+cd backend-java
+./gradlew clean check
+./gradlew bootRun
+```
+
+The bootstrap health check is at `http://localhost:8080/actuator/health`. Database support and business APIs begin in later BE tasks; this skeleton runs without PostgreSQL.
 
 ## Commands
 
@@ -12,4 +24,4 @@ bash scripts/quality_gate.sh
 
 In VS Code, run **Tasks: Run Task** and select a `Codex:` or `Quality gate` task from [.vscode/tasks.json](.vscode/tasks.json). The Codex CLI is already available in the current environment; install or add it to `PATH` on any other machine before using those tasks. The VS Code `code` shell command is optional.
 
-The repository skills are in [.agents/skills](.agents/skills). [AGENT_WORKFLOWS.md](docs/AGENT_WORKFLOWS.md) explains task state, worktrees, quality gates, and CI. Worktree execution requires at least one Git commit. The GitHub Actions workflow becomes active after this folder is hosted on GitHub; the Java build stage runs when `backend-java/gradlew` is added.
+The repository skills are in [.agents/skills](.agents/skills). [AGENT_WORKFLOWS.md](docs/AGENT_WORKFLOWS.md) explains task state, worktrees, quality gates, and CI. The GitHub Actions workflow runs only after this folder is hosted on GitHub.

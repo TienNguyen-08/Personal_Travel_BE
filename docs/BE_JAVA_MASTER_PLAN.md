@@ -1,6 +1,6 @@
 # Personal Travel Planner — Java Backend Master Plan
 
-Version: 1.1 | Status: Proposed | All implementation tasks: Not started
+Version: 1.1 | Status: Implementation in progress | Task state: `python3 scripts/task_state.py list`
 
 ## 1. Objective and scope
 Build an independently usable Java backend for personal travel planning and produce verifiable Phase 2 OJT evidence. Python Travel Intelligence Engine is deferred; no Python service, video upload, embeddings or AI credentials are required to run the MVP. Manual place creation is the primary ingestion path. Single-user workspace initially, with owner-scoped records to support future expansion.

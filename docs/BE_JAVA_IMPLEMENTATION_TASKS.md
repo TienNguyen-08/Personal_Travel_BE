@@ -1,6 +1,6 @@
 # Java Backend — kế hoạch thực hiện
 
-Nguồn: [BE_JAVA_MASTER_PLAN.md](BE_JAVA_MASTER_PLAN.md). Trạng thái tại ngày 2026-12-02: chưa có mã nguồn `backend-java/`; mọi task chưa bắt đầu. Phạm vi MVP gồm 32 task BE, phần mở rộng gồm 6 task.
+Nguồn: [BE_JAVA_MASTER_PLAN.md](BE_JAVA_MASTER_PLAN.md). Trạng thái task hiện tại được theo dõi bằng `python3 scripts/task_state.py list`; BE-001 tạo skeleton `backend-java/`, BE-002 là task tiếp theo. Phạm vi MVP gồm 32 task BE, phần mở rộng gồm 6 task.
 
 ## Nguyên tắc thực hiện
 

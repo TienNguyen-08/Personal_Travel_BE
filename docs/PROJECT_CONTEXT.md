@@ -11,7 +11,7 @@
 
 Build a standalone personal travel planning backend. MVP users can authenticate, create and search places manually, plan trips and ordered itineraries, detect schedule conflicts, and view trip statistics. The initial workspace is single-user, but records must be owner-scoped. Google Places and expenses are optional. Python/AI ingestion, video, embeddings, route optimization, and mobile clients are deferred.
 
-The planned implementation is Java 21, Spring Boot 3.x, Spring MVC, Spring Security session authentication, Gradle Wrapper, PostgreSQL 16/PostGIS, Flyway, JUnit 5, Testcontainers, Docker Compose, and GitHub Actions. Exact Spring Boot/Gradle versions are open until BE-001 records a compatible choice. Package by feature: `auth`, `place`, `trip`, optional `expense`, and `shared`. Each module owns its entities and persistence; other modules use application interfaces.
+The implementation uses Java 21, Spring Boot 3.5.16, Spring MVC, and Gradle Wrapper 8.14.6 per [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). Spring Security session authentication, PostgreSQL 16/PostGIS, Flyway, Testcontainers, and Docker Compose are planned for later tasks. Package by feature: `auth`, `place`, `trip`, optional `expense`, and `shared`. Each module owns its entities and persistence; other modules use application interfaces.
 
 ## Critical invariants
 
@@ -24,4 +24,4 @@ The planned implementation is Java 21, Spring Boot 3.x, Spring MVC, Spring Secur
 
 ## Current state and next step
 
-As of 2026-12-02, this repository contains plans, agent tooling, and local Git only. There is no `backend-java/`, Gradle Wrapper, CI run, or deployed service. BE-001 is the first implementation task: choose exact versions in an ADR, create the Spring Boot skeleton, and pass a clean context build. BE-002 follows with PostGIS/Flyway. No BE task is complete.
+As of 2026-12-02, `backend-java/` contains a runnable Spring Boot skeleton and context test. BE-001 passed a local clean build and health smoke check; the task state file records its completion evidence. BE-002 is next: add PostGIS, Flyway, configuration profiles, and a fresh-database migration check. There has been no CI run or deployment.
