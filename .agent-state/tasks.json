@@ -1,6 +1,13 @@
 {
   "BE-001": {
-    "status": "in_progress",
-    "updated_at": "2026-12-02T14:50:58+00:00"
+    "commit": "faa79d73449dc429b96270107aa85086776a18cb",
+    "evidence": "backend-java/docs/ojt/BE-001.md",
+    "result": "Passed: clean Gradle check with 1 context test; health HTTP 200 UP",
+    "status": "done",
+    "tests": [
+      "env JAVA_HOME=/private/tmp/jdk-21.0.13.1+2/Contents/Home GRADLE_USER_HOME=/private/tmp/be001-gradle-home bash scripts/quality_gate.sh",
+      "curl -fsS -i --max-time 10 http://127.0.0.1:18080/actuator/health"
+    ],
+    "updated_at": "2026-12-02T14:59:47+00:00"
   }
 }

@@ -125,7 +125,7 @@ Total: 38 tasks (32 MVP, 6 optional). All are initially unchecked. New task IDs 
 Every task must produce code or documentation, tests where relevant, and a commit reference. Do not mark complete before acceptance criteria pass.
 
 ### Phase 0 — Foundation (6 tasks)
-- [ ] BE-001 Bootstrap Gradle/Spring Boot, Java toolchain, module packages. Gate: clean build and context test.
+- [x] BE-001 Bootstrap Gradle/Spring Boot, Java toolchain, module packages. Gate: clean build and context test.
 - [ ] BE-002 Docker Compose PostgreSQL/PostGIS, profiles, secrets and Flyway. Gate: fresh DB migrates and Hibernate validates.
 - [ ] BE-003 Standard API errors, validation, request ID, OpenAPI. Gate: invalid request has consistent error contract.
 - [ ] BE-004 CI build/test, JaCoCo report and Testcontainers setup. Gate: CI reproducible on clean checkout.
