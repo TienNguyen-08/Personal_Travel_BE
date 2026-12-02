@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Codex: plan BE task",
+      "type": "process",
+      "command": "codex",
+      "args": ["-C", "${workspaceFolder}", "Analyze ${input:beTask} using AGENTS.md and the Java master plan. Produce a scoped implementation plan and acceptance checks; do not edit files."],
+      "problemMatcher": []
+    },
+    {
+      "label": "Codex: implement BE task in worktree",
+      "type": "process",
+      "command": "codex",
+      "args": ["--worktree", "-C", "${workspaceFolder}", "Implement ${input:beTask} according to AGENTS.md and the Java master plan. Run the required gates and report evidence."],
+      "problemMatcher": []
+    },
+    {
+      "label": "Task state: list",
+      "type": "process",
+      "command": "python3",
+      "args": ["${workspaceFolder}/scripts/task_state.py", "list"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Quality gate",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/scripts/quality_gate.sh"],
+      "problemMatcher": [],
+      "group": { "kind": "test", "isDefault": true }
+    }
+  ],
+  "inputs": [
+    { "id": "beTask", "type": "promptString", "description": "BE task ID, for example BE-001", "default": "BE-001" }
+  ]
+}
