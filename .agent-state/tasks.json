@@ -11,7 +11,14 @@
     "updated_at": "2026-12-02T14:59:47+00:00"
   },
   "BE-002": {
-    "status": "in_progress",
-    "updated_at": "2026-12-03T12:30:51+00:00"
+    "commit": "8b8302081a58388411f94891dfc001a06cfd40a5",
+    "evidence": "backend-java/docs/ojt/BE-002.md",
+    "result": "Local clean check and fresh PostgreSQL 16/PostGIS migration and Hibernate validation passed.",
+    "status": "done",
+    "tests": [
+      "bash scripts/quality_gate.sh",
+      "bash backend-java/scripts/check_fresh_db.sh"
+    ],
+    "updated_at": "2026-12-03T12:37:12+00:00"
   }
 }
