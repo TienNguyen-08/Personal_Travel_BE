@@ -4,15 +4,21 @@ The first Spring Boot service skeleton is in [backend-java](backend-java). [BE_J
 
 ## Run the backend
 
-Install JDK 21 and set `JAVA_HOME` to it. The checked-in Gradle Wrapper downloads Gradle 8.14.6 on first use.
+Install JDK 21, set `JAVA_HOME` to it, and start Docker Desktop or another Docker daemon. The checked-in Gradle Wrapper downloads Gradle 8.14.6 on first use. PostgreSQL 16 and PostGIS run in Docker; the application runs on the host.
 
 ```sh
 cd backend-java
+cp .env.example .env
+# Set DB_PASSWORD in .env to a unique secret (for example, generate one with: openssl rand -hex 24).
+docker compose up -d --wait db
+set -a; . ./.env; set +a
 ./gradlew clean check
-./gradlew bootRun
+./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-The bootstrap health check is at `http://localhost:8080/actuator/health`. Database support and business APIs begin in later BE tasks; this skeleton runs without PostgreSQL.
+The health check is at `http://localhost:8080/actuator/health`. The `local` profile reads `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optional `DB_HOST`/`DB_PORT`. The `.env` file is ignored by Git. Docker Compose reads it automatically; the shell export above makes the same values available to Spring Boot. Flyway runs on startup, and Hibernate uses `ddl-auto=validate`. Stop the database with `docker compose down` (this retains the named data volume).
+
+Verify BE-002 against a new, disposable database and volume with `bash scripts/check_fresh_db.sh` from `backend-java/`. The script starts Compose on a random local port, checks migration version 1, PostGIS, and JPA validation, then removes its database. This requires a running Docker daemon and JDK 21. The normal `./gradlew clean check` uses the `test` profile and does not need Docker.
 
 ## Commands
 

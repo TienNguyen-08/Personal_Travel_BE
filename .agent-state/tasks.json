@@ -9,5 +9,9 @@
       "curl -fsS -i --max-time 10 http://127.0.0.1:18080/actuator/health"
     ],
     "updated_at": "2026-12-02T14:59:47+00:00"
+  },
+  "BE-002": {
+    "status": "in_progress",
+    "updated_at": "2026-12-03T12:30:51+00:00"
   }
 }

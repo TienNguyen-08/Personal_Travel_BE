@@ -11,7 +11,7 @@
 
 Build a standalone personal travel planning backend. MVP users can authenticate, create and search places manually, plan trips and ordered itineraries, detect schedule conflicts, and view trip statistics. The initial workspace is single-user, but records must be owner-scoped. Google Places and expenses are optional. Python/AI ingestion, video, embeddings, route optimization, and mobile clients are deferred.
 
-The implementation uses Java 21, Spring Boot 3.5.16, Spring MVC, and Gradle Wrapper 8.14.6 per [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). Spring Security session authentication, PostgreSQL 16/PostGIS, Flyway, Testcontainers, and Docker Compose are planned for later tasks. Package by feature: `auth`, `place`, `trip`, optional `expense`, and `shared`. Each module owns its entities and persistence; other modules use application interfaces.
+The implementation uses Java 21, Spring Boot 3.5.16, Spring MVC, and Gradle Wrapper 8.14.6 per [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). PostgreSQL 16/PostGIS, Flyway, and Docker Compose are configured per [ADR 0002](../backend-java/docs/adr/0002-postgis-and-migrations.md). Spring Security session authentication and Testcontainers remain for later tasks. Package by feature: `auth`, `place`, `trip`, optional `expense`, and `shared`. Each module owns its entities and persistence; other modules use application interfaces.
 
 ## Critical invariants
 
@@ -24,4 +24,4 @@ The implementation uses Java 21, Spring Boot 3.5.16, Spring MVC, and Gradle Wrap
 
 ## Current state and next step
 
-As of 2026-12-02, `backend-java/` contains a runnable Spring Boot skeleton and context test. BE-001 passed a local clean build and health smoke check; the task state file records its completion evidence. BE-002 is next: add PostGIS, Flyway, configuration profiles, and a fresh-database migration check. There has been no CI run or deployment.
+As of 2026-12-03, `backend-java/` has the BE-001 skeleton and BE-002 local database setup. BE-002 has a fresh-database check for Flyway version 1, PostGIS, and Hibernate validation; see the task state file for completion evidence. BE-004 is next in the foundation dependency order. There has been no CI run or deployment.
