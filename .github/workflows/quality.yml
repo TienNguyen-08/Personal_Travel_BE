@@ -16,6 +16,16 @@ jobs:
           java-version: '21'
       - name: Validate repository and run Java checks when available
         run: bash scripts/quality_gate.sh
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-java-check-reports
+          path: |
+            backend-java/build/reports/tests/test/
+            backend-java/build/test-results/test/
+            backend-java/build/reports/jacoco/test/
+          if-no-files-found: warn
       - name: Build local release image when Dockerfile exists
         if: hashFiles('backend-java/Dockerfile') != ''
         run: docker build -t travel-planner-backend:ci backend-java

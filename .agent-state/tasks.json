@@ -20,5 +20,9 @@
       "bash backend-java/scripts/check_fresh_db.sh"
     ],
     "updated_at": "2026-12-03T12:37:12+00:00"
+  },
+  "BE-004": {
+    "status": "in_progress",
+    "updated_at": "2026-12-08T13:12:22+00:00"
   }
 }
