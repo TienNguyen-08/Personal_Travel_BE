@@ -22,7 +22,14 @@
     "updated_at": "2026-12-03T12:37:12+00:00"
   },
   "BE-004": {
-    "status": "in_progress",
-    "updated_at": "2026-12-08T13:12:22+00:00"
+    "commit": "c804625dbdd6d83e8fba6144ddf769d307a9f472",
+    "evidence": "backend-java/docs/ojt/BE-004.md",
+    "result": "Local quality gate and clean detached worktree passed; PostgisContainerTest and context test passed, legacy Compose test skipped; JaCoCo XML/HTML generated. No hosted GitHub Actions run observed.",
+    "status": "done",
+    "tests": [
+      "JAVA_HOME=/Users/tiennguyen/.gradle/jdks/eclipse_adoptium-21-aarch64-os_x.2/jdk-21.0.12.1+1/Contents/Home bash scripts/quality_gate.sh",
+      "JAVA_HOME=/Users/tiennguyen/.gradle/jdks/eclipse_adoptium-21-aarch64-os_x.2/jdk-21.0.12.1+1/Contents/Home bash \"$checkout_dir/scripts/quality_gate.sh\""
+    ],
+    "updated_at": "2026-12-08T13:23:12+00:00"
   }
 }
