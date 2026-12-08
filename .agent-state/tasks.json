@@ -33,7 +33,15 @@
     "updated_at": "2026-12-08T13:23:12+00:00"
   },
   "BE-005": {
-    "status": "in_progress",
-    "updated_at": "2026-12-08T14:09:36+00:00"
+    "commit": "bd487f2",
+    "evidence": "backend-java/docs/ojt/BE-005.md",
+    "result": "Local quality gate passed; Testcontainers PostGIS and context tests passed, DatabaseMigrationTest skipped by its RUN_DB_TESTS condition; Compose config, Markdown links, and whitespace checks passed.",
+    "status": "done",
+    "tests": [
+      "bash scripts/quality_gate.sh",
+      "DB_PASSWORD=validation_only docker compose --env-file .env.example config -q",
+      "git diff --cached --check"
+    ],
+    "updated_at": "2026-12-08T14:14:09+00:00"
   }
 }

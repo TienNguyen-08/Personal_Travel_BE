@@ -129,7 +129,7 @@ Every task must produce code or documentation, tests where relevant, and a commi
 - [x] BE-002 Docker Compose PostgreSQL/PostGIS, profiles, secrets and Flyway. Gate: fresh DB migrates and Hibernate validates.
 - [ ] BE-003 Standard API errors, validation, request ID, OpenAPI. Gate: invalid request has consistent error contract.
 - [x] BE-004 CI build/test, JaCoCo report and Testcontainers setup. Gate: CI reproducible on clean checkout.
-- [ ] BE-005 ADRs, ERD, module boundary rules and local runbook. Gate: review architecture and ownership.
+- [x] BE-005 ADRs, ERD, module boundary rules and local runbook. Gate: review architecture and ownership.
 
 - [ ] BE-030 Apply SOLID to module architecture. Gate: dependency rules, focused services, constructor injection and architecture tests; document justified abstractions.
 
