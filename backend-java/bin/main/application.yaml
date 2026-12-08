@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: travel-planner-backend
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
