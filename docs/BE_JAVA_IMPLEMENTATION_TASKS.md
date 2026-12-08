@@ -1,6 +1,6 @@
 # Java backend — thứ tự triển khai
 
-Nguồn chính: [kế hoạch tổng thể](BE_JAVA_MASTER_PLAN.md). Trạng thái task được theo dõi bằng `python3 scripts/task_state.py list`; đừng suy ra từ thứ tự trong bảng. MVP gồm 32 BE task, phần mở rộng gồm 6 task. BE-001/002/004/005 đã hoàn tất; BE-030 là task kế tiếp.
+Nguồn chính: [kế hoạch tổng thể](BE_JAVA_MASTER_PLAN.md). Trạng thái task được theo dõi bằng `python3 scripts/task_state.py list`; đừng suy ra từ thứ tự trong bảng. MVP gồm 32 BE task, phần mở rộng gồm 6 task. Sau BE-030, BE-003 là task kế tiếp theo phụ thuộc.
 
 ## Nguyên tắc
 

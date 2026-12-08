@@ -1,6 +1,6 @@
 # Kiến trúc Java backend và ERD dự kiến
 
-Trạng thái: baseline thiết kế BE-005. Service hiện chỉ có Flyway V1 (extension PostGIS); các bảng nghiệp vụ bên dưới **mới là kế hoạch**, chưa có migration. BE-101, BE-201 và BE-301 sở hữu migration tương ứng và phải đối chiếu kiểu SQL/constraint thực tế với thiết kế này.
+Trạng thái: baseline thiết kế BE-005, có architecture test BE-030. Service hiện chỉ có Flyway V1 (extension PostGIS); các bảng nghiệp vụ bên dưới **mới là kế hoạch**, chưa có migration. BE-101, BE-201 và BE-301 sở hữu migration tương ứng và phải đối chiếu kiểu SQL/constraint thực tế với thiết kế này.
 
 ## Ranh giới module
 
@@ -12,7 +12,15 @@ Trạng thái: baseline thiết kế BE-005. Service hiện chỉ có Flyway V1 
 | `shared` | Lỗi API, request ID, cấu hình, hỗ trợ bảo mật | Không lưu nghiệp vụ hoặc bỏ qua owner |
 | `expense` (tùy chọn) | Expense và tổng tiền theo currency | Hoãn; sẽ dùng trip application contract nếu triển khai |
 
-Mã của mỗi feature đặt trong `api`, `application`, `domain`, `infrastructure` khi cần. Controller map DTO rồi ủy quyền; application service giữ transaction và kiểm tra owner; infrastructure sở hữu JPA entity/repository của module. Cấm import `infrastructure`, entity hoặc repository của module khác. Hợp đồng liên module dùng ID và immutable value. BE-030 sẽ thêm architecture test cho quy tắc này.
+Mã của mỗi feature đặt trong `api`, `application`, `domain`, `infrastructure` khi cần. Controller map DTO rồi ủy quyền; application service giữ transaction và kiểm tra owner; infrastructure sở hữu JPA entity/repository của module. Cấm import `infrastructure`, entity hoặc repository của module khác. Hợp đồng liên module dùng ID và immutable value.
+
+### Quy tắc được kiểm tra từ BE-030
+
+Architecture test tại `src/test/java/com/travelplanner/architecture/` đọc class production đã biên dịch và chạy trong Gradle `check`. `shared` không phụ thuộc feature; `auth` và `place` không phụ thuộc feature khác. `trip` chỉ được dùng interface, record hoặc enum trong `place.application`; `expense` tùy chọn chỉ được dùng hợp đồng tương tự trong `trip.application`. Như vậy consumer không thể lấy repository, entity hoặc concrete service của module khác.
+
+Trong từng feature, `domain` không phụ thuộc `api`, `application` hoặc `infrastructure`; `application` không phụ thuộc `api` hoặc `infrastructure`; `api` không phụ thuộc persistence/JPA/Spring Data; `infrastructure` không phụ thuộc `api`. JPA entity và Spring Data repository phải ở `infrastructure`. Transaction annotation của feature phải ở `application`; field và setter injection bị cấm để dependency hiện rõ qua constructor. Test fixture hợp lệ và cố ý vi phạm chứng minh các rule phát hiện dependency sai.
+
+Với nghiệp vụ tương lai, controller chỉ xử lý HTTP/DTO rồi gọi application service; service tập trung use case, owner check và ranh giới giao dịch. Không thêm interface cho mỗi service: interface chỉ có lý do tại ranh giới module `trip → place`, khi consumer cần hợp đồng hẹp, hoặc khi một adapter cần được thay thế thực sự. `PlaceLookup` trong architecture test chỉ là fixture, chưa phải API production; BE-031 sẽ tạo hợp đồng place thực tế. Không có application service nghiệp vụ ở BE-030, nên các quy tắc hành vi owner/transaction còn cần kiểm thử khi BE-101/202/303 triển khai.
 
 ## ERD logic cho MVP
 
