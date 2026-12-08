@@ -24,4 +24,4 @@ Java 21, Spring Boot 3.5.16, Spring MVC và Gradle Wrapper 8.14.6 được chố
 
 ## Trạng thái hiện tại và bước tiếp theo
 
-Xem [trạng thái task](../.agent-state/tasks.json) để biết task đã hoàn tất. BE-005 ghi kiến trúc, owner và runbook; BE-030 bổ sung architecture test cho ranh giới module và layer. BE-003 là task kế tiếp theo phụ thuộc. Chưa có bằng chứng CI hosted hoặc triển khai production.
+Xem [trạng thái task](../.agent-state/tasks.json) để biết task đã hoàn tất. BE-005 ghi kiến trúc, owner và runbook; BE-030 bổ sung architecture test cho ranh giới module và layer. BE-003 thêm hợp đồng lỗi HTTP, Bean Validation, request ID và OpenAPI. Gate Phase 0 đã qua trong worktree sạch; BE-101 là task kế tiếp. Chưa có bằng chứng CI hosted hoặc triển khai production.

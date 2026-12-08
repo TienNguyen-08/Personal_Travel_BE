@@ -132,7 +132,7 @@ Tổng 38 task: 32 MVP và 6 tùy chọn. ID BE-030 đến BE-038 đến từ ph
 
 - [x] BE-001 Khởi tạo Gradle/Spring Boot, Java toolchain và package module. Gate: build sạch, context test qua.
 - [x] BE-002 Docker Compose PostgreSQL/PostGIS, profile, secret và Flyway. Gate: DB mới migrate, Hibernate validate.
-- [ ] BE-003 Lỗi API chuẩn, validation, request ID và OpenAPI. Gate: request sai có hợp đồng lỗi nhất quán.
+- [x] BE-003 Lỗi API chuẩn, validation, request ID và OpenAPI. Gate: request sai có hợp đồng lỗi nhất quán.
 - [x] BE-004 CI build/test, báo cáo JaCoCo và Testcontainers. Gate: CI tái lập được từ checkout sạch.
 - [x] BE-005 ADR, ERD, quy tắc ranh giới module và runbook local. Gate: review kiến trúc và ownership.
 - [x] BE-030 Áp dụng SOLID cho kiến trúc module. Gate: quy tắc phụ thuộc, service tập trung, constructor injection, architecture test; ghi lý do abstraction.
@@ -245,6 +245,6 @@ Baseline đã chấp nhận: [Java/Gradle](../backend-java/docs/adr/0001-foundat
 
 ## 13. Bước tiếp theo
 
-1. Thực hiện BE-003 để chốt hợp đồng lỗi API theo thứ tự phụ thuộc.
-2. Chỉ sang nghiệp vụ auth/place/trip sau khi gate nền tảng đạt.
+1. Thực hiện BE-101 để tạo schema/repository user và bootstrap an toàn theo thứ tự phụ thuộc.
+2. Gate Phase 0 đã qua trong worktree sạch; tiếp tục Phase 1 trước place/trip.
 3. Gửi mapping OJT cho mentor xem; không tự ghi xác nhận.

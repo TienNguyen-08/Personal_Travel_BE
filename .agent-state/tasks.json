@@ -21,6 +21,17 @@
     ],
     "updated_at": "2026-12-03T12:37:12+00:00"
   },
+  "BE-003": {
+    "commit": "796015181042aa25b3022a9eb0b48beb14eb148a",
+    "evidence": "backend-java/docs/reviews/BE-003.md",
+    "result": "Targeted HTTP contract tests: 9 passed, 0 failed. Quality gate passed in working tree (Gradle clean check in 27s) and clean detached worktree at 91c3810 (Gradle clean check in 22s), including PostGIS Testcontainers; 4 Python tests passed in each.",
+    "status": "done",
+    "tests": [
+      "./gradlew test --tests com.travelplanner.shared.error.ApiContractTest",
+      "bash scripts/quality_gate.sh"
+    ],
+    "updated_at": "2026-12-08T15:04:27+00:00"
+  },
   "BE-004": {
     "commit": "c804625dbdd6d83e8fba6144ddf769d307a9f472",
     "evidence": "backend-java/docs/ojt/BE-004.md",
