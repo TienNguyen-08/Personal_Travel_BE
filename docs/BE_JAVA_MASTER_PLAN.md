@@ -219,7 +219,7 @@ Foundation 2–4 days; authentication 2–3; places 4–5; trips 6–9; quality/
 - Java/Spring compatibility: pin supported versions and verify Gradle/JDK compatibility during BE-001.
 - OJT acceptance: mentor must validate evidence; plan alone is insufficient.
 
-Open ADRs: exact Spring Boot/Gradle versions; session vs token for eventual mobile; deployment target; map provider; expense scope. Python API contract is intentionally deferred. Do not add placeholder AI endpoints or pgvector dependencies just for future use.
+Accepted baselines: [Java/Gradle versions](../backend-java/docs/adr/0001-foundation-baseline.md), [local PostGIS](../backend-java/docs/adr/0002-postgis-and-migrations.md), [session authentication](../backend-java/docs/adr/0003-session-authentication.md), [module ownership](../backend-java/docs/adr/0004-module-ownership.md), and [trip lifecycle/revision](../backend-java/docs/adr/0005-trip-lifecycle-and-revision.md). Deployment target, map provider, expense scope, and eventual mobile authentication remain open. Python API contract is intentionally deferred. Do not add placeholder AI endpoints or pgvector dependencies just for future use.
 
 ## 12. AI coding agent execution rules
 Read this plan and relevant ADRs. Execute one task at a time. Before coding, identify files, constraints and acceptance tests. Keep changes scoped; do not silently alter architecture or dependencies. Run tests and report actual results, failures and unresolved issues. Update checklist only after verification. Record commit and OJT evidence. Never fabricate logs, benchmarks or mentor approval.

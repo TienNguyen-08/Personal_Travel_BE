@@ -31,5 +31,9 @@
       "JAVA_HOME=/Users/tiennguyen/.gradle/jdks/eclipse_adoptium-21-aarch64-os_x.2/jdk-21.0.12.1+1/Contents/Home bash \"$checkout_dir/scripts/quality_gate.sh\""
     ],
     "updated_at": "2026-12-08T13:23:12+00:00"
+  },
+  "BE-005": {
+    "status": "in_progress",
+    "updated_at": "2026-12-08T14:09:36+00:00"
   }
 }

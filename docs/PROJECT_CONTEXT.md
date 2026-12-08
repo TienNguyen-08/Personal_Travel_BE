@@ -11,7 +11,7 @@
 
 Build a standalone personal travel planning backend. MVP users can authenticate, create and search places manually, plan trips and ordered itineraries, detect schedule conflicts, and view trip statistics. The initial workspace is single-user, but records must be owner-scoped. Google Places and expenses are optional. Python/AI ingestion, video, embeddings, route optimization, and mobile clients are deferred.
 
-The implementation uses Java 21, Spring Boot 3.5.16, Spring MVC, and Gradle Wrapper 8.14.6 per [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). PostgreSQL 16/PostGIS, Flyway, and Docker Compose are configured per [ADR 0002](../backend-java/docs/adr/0002-postgis-and-migrations.md). Testcontainers checks PostGIS migrations during `clean check`. Spring Security session authentication remains for later tasks. Package by feature: `auth`, `place`, `trip`, optional `expense`, and `shared`. Each module owns its entities and persistence; other modules use application interfaces.
+The implementation uses Java 21, Spring Boot 3.5.16, Spring MVC, and Gradle Wrapper 8.14.6 per [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). PostgreSQL 16/PostGIS, Flyway, and Docker Compose are configured per [ADR 0002](../backend-java/docs/adr/0002-postgis-and-migrations.md). Testcontainers checks PostGIS migrations during `clean check`. [Session authentication](../backend-java/docs/adr/0003-session-authentication.md) is designed but remains for BE-101/102 to implement. Package by feature: `auth`, `place`, `trip`, optional `expense`, and `shared`. The [architecture and planned ERD](../backend-java/docs/architecture.md) define ownership and module contracts; business tables are not yet migrated.
 
 ## Critical invariants
 
@@ -24,4 +24,4 @@ The implementation uses Java 21, Spring Boot 3.5.16, Spring MVC, and Gradle Wrap
 
 ## Current state and next step
 
-The BE-001 skeleton and BE-002 local database setup are complete. BE-004 adds Testcontainers and JaCoCo to the quality gate; see the task state file for completion evidence. BE-005 is next in the foundation dependency order. No hosted CI run or deployment has been verified.
+The BE-001 skeleton, BE-002 local database setup, and BE-004 Testcontainers/JaCoCo gate are complete. BE-005 documents the architecture, ownership, and local runbook. BE-030 is next in the foundation dependency order after BE-005 is verified and recorded. No hosted CI run or deployment has been verified.

@@ -1,15 +1,16 @@
 # Personal Travel Planner — Java backend
 
-The first Spring Boot service skeleton is in [backend-java](backend-java). [BE_JAVA_MASTER_PLAN.md](docs/BE_JAVA_MASTER_PLAN.md) defines the remaining work, and [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) summarizes the architecture and next task.
+The Spring Boot service is in [backend-java](backend-java). [BE_JAVA_MASTER_PLAN.md](docs/BE_JAVA_MASTER_PLAN.md) defines the remaining work, and [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) summarizes the architecture and next task. The [architecture and planned ERD](backend-java/docs/architecture.md) record module ownership.
 
 ## Run the backend
 
-Install JDK 21, set `JAVA_HOME` to it, and start Docker Desktop or another Docker daemon. The checked-in Gradle Wrapper downloads Gradle 8.14.6 on first use. PostgreSQL 16 and PostGIS run in Docker; the application runs on the host.
+Follow the [local runbook](backend-java/docs/local-runbook.md) for prerequisites, verification, stopping, and troubleshooting. PostgreSQL 16/PostGIS run in Docker, and the application runs on the host. The checked-in Gradle Wrapper downloads Gradle 8.14.6 on first use.
 
 ```sh
 cd backend-java
 cp .env.example .env
-# Set DB_PASSWORD in .env to a unique secret (for example, generate one with: openssl rand -hex 24).
+chmod 600 .env
+printf 'DB_PASSWORD=%s\n' "$(openssl rand -hex 24)" >> .env
 docker compose up -d --wait db
 set -a; . ./.env; set +a
 ./gradlew clean check
