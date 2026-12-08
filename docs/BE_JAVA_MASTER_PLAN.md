@@ -135,7 +135,7 @@ Tổng 38 task: 32 MVP và 6 tùy chọn. ID BE-030 đến BE-038 đến từ ph
 - [ ] BE-003 Lỗi API chuẩn, validation, request ID và OpenAPI. Gate: request sai có hợp đồng lỗi nhất quán.
 - [x] BE-004 CI build/test, báo cáo JaCoCo và Testcontainers. Gate: CI tái lập được từ checkout sạch.
 - [x] BE-005 ADR, ERD, quy tắc ranh giới module và runbook local. Gate: review kiến trúc và ownership.
-- [ ] BE-030 Áp dụng SOLID cho kiến trúc module. Gate: quy tắc phụ thuộc, service tập trung, constructor injection, architecture test; ghi lý do abstraction.
+- [x] BE-030 Áp dụng SOLID cho kiến trúc module. Gate: quy tắc phụ thuộc, service tập trung, constructor injection, architecture test; ghi lý do abstraction.
 
 ### Phase 1 — Xác thực (4 task)
 
@@ -245,7 +245,6 @@ Baseline đã chấp nhận: [Java/Gradle](../backend-java/docs/adr/0001-foundat
 
 ## 13. Bước tiếp theo
 
-1. Thực hiện BE-030 theo thứ tự phụ thuộc, thêm architecture test cho module.
-2. Tiếp tục BE-003 để chốt hợp đồng lỗi API.
-3. Chỉ sang nghiệp vụ auth/place/trip sau khi gate nền tảng đạt.
-4. Gửi mapping OJT cho mentor xem; không tự ghi xác nhận.
+1. Thực hiện BE-003 để chốt hợp đồng lỗi API theo thứ tự phụ thuộc.
+2. Chỉ sang nghiệp vụ auth/place/trip sau khi gate nền tảng đạt.
+3. Gửi mapping OJT cho mentor xem; không tự ghi xác nhận.

@@ -43,5 +43,17 @@
       "git diff --cached --check"
     ],
     "updated_at": "2026-12-08T14:14:09+00:00"
+  },
+  "BE-030": {
+    "commit": "2a63e3d",
+    "evidence": "backend-java/docs/ojt/BE-030.md",
+    "result": "4 architecture tests passed; Gradle clean check passed; clean-worktree quality gate passed (4 Python tests, Gradle BUILD SUCCESSFUL in 22s); DatabaseMigrationTest skipped without RUN_DB_TESTS",
+    "status": "done",
+    "tests": [
+      "./gradlew test --tests com.travelplanner.architecture.ModuleArchitectureTest",
+      "./gradlew clean check",
+      "bash scripts/quality_gate.sh (clean worktree at 6ae8c46)"
+    ],
+    "updated_at": "2026-12-08T14:45:49+00:00"
   }
 }
