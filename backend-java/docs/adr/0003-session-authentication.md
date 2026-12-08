@@ -1,24 +1,24 @@
-# ADR 0003: Session authentication and owner identity
+# ADR 0003: Xác thực bằng session và danh tính owner
 
-Status: Accepted for BE-005 (2026-12-08)
+Trạng thái: Đã chấp nhận cho BE-005 (2026-12-08)
 
-## Context
+## Bối cảnh
 
-The MVP runs as a standalone Spring MVC service. It starts with one user but must isolate records by owner. BE-101 and BE-102 will implement authentication; no user table or security filter exists yet.
+MVP là Spring MVC độc lập, ban đầu có một user nhưng vẫn phải cách ly dữ liệu theo owner. BE-101/102 sẽ triển khai xác thực; hiện chưa có bảng user hoặc security filter.
 
-## Decision
+## Quyết định
 
-- Use a server-side HTTP session. The authenticated principal supplies a user UUID; clients cannot choose an owner ID in request bodies or query parameters.
-- Bootstrap the first account from explicitly supplied local or deployment configuration, hash its password, and provide no default password or public registration endpoint. BE-101 owns the exact bootstrap mechanism.
-- Use an HttpOnly session cookie. Require `Secure` under TLS, with a documented loopback HTTP exception for local development. Set an explicit SameSite policy and protect state-changing requests with Spring Security CSRF tokens; SameSite alone is insufficient. Restrict credentialed CORS to configured origins rather than a wildcard.
-- Require authentication for protected `/api/v1` routes. Return 401 for an absent session. Owner-scoped lookups return a non-disclosing 404 for another user's resource, using the same behavior as a missing resource. Reserve 403 for an authenticated action denied by a global rule. BE-003 and BE-102 implement the response contract.
-- Resolve owner identity at the API/security boundary and pass the UUID to application services. Every resource read, search, update, and delete applies owner scope. Foreign keys alone do not establish authorization.
+- Dùng HTTP session phía server. Principal đã xác thực cung cấp UUID của user; client không được tự chọn owner ID trong body/query.
+- Khởi tạo tài khoản đầu từ cấu hình local/deployment được cung cấp rõ, hash mật khẩu, không có mật khẩu mặc định hoặc endpoint đăng ký công khai. BE-101 chọn cơ chế bootstrap cụ thể.
+- Session cookie có HttpOnly. Bật Secure khi dùng TLS; local HTTP loopback là ngoại lệ được ghi rõ. Chốt SameSite tường minh, bảo vệ request thay đổi trạng thái bằng CSRF token của Spring Security; SameSite không thay thế CSRF. Credentialed CORS chỉ cho phép origin cấu hình, không dùng wildcard.
+- Route `/api/v1` được bảo vệ cần xác thực. Không có session trả 401. Truy vấn tài nguyên của owner khác trả 404 không tiết lộ, giống tài nguyên không tồn tại. 403 dành cho thao tác bị quy tắc toàn cục từ chối dù đã xác thực. BE-003/102 triển khai hợp đồng response.
+- Lấy owner ID tại ranh giới API/security rồi truyền vào application service. Mọi đọc, tìm kiếm, cập nhật và xóa tài nguyên đều lọc owner. FK không tự tạo ra phân quyền.
 
-## Alternatives considered
+## Phương án đã cân nhắc
 
-- Bearer tokens would add token issuance, storage, expiry, and revocation concerns before a mobile client exists.
-- Public registration would create an unaudited account creation path in the single-user MVP.
+- Bearer token cần phát hành, lưu, hết hạn và thu hồi token trước khi có mobile client.
+- Đăng ký công khai tạo đường lập tài khoản chưa được kiểm soát trong MVP một user.
 
-## Consequences and verification
+## Hệ quả và kiểm chứng
 
-BE-102 must define session lifetime and CSRF token delivery in its API contract. BE-104 must test missing session, valid owner, cross-owner access, CSRF rejection, and CORS behavior through HTTP. Review the deployment cookie settings when TLS is configured; this ADR does not claim those controls are implemented now.
+BE-102 phải định nghĩa thời hạn session và cách giao CSRF token trong API. BE-104 phải kiểm tra qua HTTP: thiếu session, owner hợp lệ, owner khác, CSRF bị từ chối và CORS. Cờ cookie deployment cần được review khi cấu hình TLS. ADR này chưa khẳng định các control đã triển khai.

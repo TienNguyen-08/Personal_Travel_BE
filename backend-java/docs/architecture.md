@@ -1,29 +1,29 @@
-# Java backend architecture and planned ERD
+# Kiến trúc Java backend và ERD dự kiến
 
-Status: BE-005 design baseline. The running service currently has only Flyway V1 (PostGIS extension); the business tables below are **planned**, not migrated. BE-101, BE-201, and BE-301 own their schema migrations and must reconcile exact SQL types and constraints with this design.
+Trạng thái: baseline thiết kế BE-005. Service hiện chỉ có Flyway V1 (extension PostGIS); các bảng nghiệp vụ bên dưới **mới là kế hoạch**, chưa có migration. BE-101, BE-201 và BE-301 sở hữu migration tương ứng và phải đối chiếu kiểu SQL/constraint thực tế với thiết kế này.
 
-## Module boundaries
+## Ranh giới module
 
-| Module | Owns | Allowed cross-module contract |
+| Module | Dữ liệu/hành vi sở hữu | Hợp đồng liên module được phép |
 | --- | --- | --- |
-| `auth` | User account, credential hash, authenticated user ID | Supplies principal UUID; never exports its repository or entity |
-| `place` | Place, source, archive, search | Exposes an owner-scoped place read/validation application contract to `trip` |
-| `trip` | Trip, day, item, revision, lifecycle, schedule and statistics | Calls the `place` application contract with authenticated owner UUID |
-| `shared` | API errors, request ID, configuration, security support | No business persistence or owner bypass |
-| `expense` (optional) | Expense and currency totals | Deferred; consumes a trip application contract if implemented |
+| `auth` | Tài khoản user, hash credential, user ID đã xác thực | Cung cấp UUID principal; không xuất repository/entity |
+| `place` | Place, source, archive, tìm kiếm | Application contract đọc/xác nhận place có owner scope cho `trip` |
+| `trip` | Trip, day, item, revision, lifecycle, lịch và thống kê | Gọi place application contract với UUID owner đã xác thực |
+| `shared` | Lỗi API, request ID, cấu hình, hỗ trợ bảo mật | Không lưu nghiệp vụ hoặc bỏ qua owner |
+| `expense` (tùy chọn) | Expense và tổng tiền theo currency | Hoãn; sẽ dùng trip application contract nếu triển khai |
 
-Feature code belongs under `api`, `application`, `domain`, and `infrastructure` as needed. An API controller maps DTOs and delegates; an application service owns transactions and owner checks; a module's infrastructure owns its JPA entities and repositories. Imports of another module's `infrastructure`, entity, or repository are forbidden. Cross-module contracts use IDs and immutable values. BE-030 will add architecture tests for these rules.
+Mã của mỗi feature đặt trong `api`, `application`, `domain`, `infrastructure` khi cần. Controller map DTO rồi ủy quyền; application service giữ transaction và kiểm tra owner; infrastructure sở hữu JPA entity/repository của module. Cấm import `infrastructure`, entity hoặc repository của module khác. Hợp đồng liên module dùng ID và immutable value. BE-030 sẽ thêm architecture test cho quy tắc này.
 
-## Logical ERD for the MVP
+## ERD logic cho MVP
 
 ```mermaid
 erDiagram
-    USERS ||--o{ PLACES : owns
-    USERS ||--o{ TRIPS : owns
-    PLACES ||--o{ PLACE_SOURCES : has
-    TRIPS ||--o{ TRIP_DAYS : contains
-    TRIP_DAYS ||--o{ TRIP_ITEMS : orders
-    PLACES ||--o{ TRIP_ITEMS : referenced_by
+    USERS ||--o{ PLACES : "sở hữu"
+    USERS ||--o{ TRIPS : "sở hữu"
+    PLACES ||--o{ PLACE_SOURCES : "có nguồn"
+    TRIPS ||--o{ TRIP_DAYS : "gồm"
+    TRIP_DAYS ||--o{ TRIP_ITEMS : "sắp thứ tự"
+    PLACES ||--o{ TRIP_ITEMS : "được tham chiếu"
 
     USERS {
         uuid id PK
@@ -38,16 +38,16 @@ erDiagram
         string name
         string category
         string address
-        geography point_4326 "nullable"
-        string notes "nullable"
+        geography point_4326 "có thể rỗng"
+        string notes "có thể rỗng"
         bigint version
-        timestamptz archived_at "nullable"
+        timestamptz archived_at "có thể rỗng"
     }
     PLACE_SOURCES {
         uuid id PK
         uuid place_id FK
         string source_type
-        string original_url "nullable"
+        string original_url "có thể rỗng"
     }
     TRIPS {
         uuid id PK
@@ -69,22 +69,22 @@ erDiagram
         uuid trip_day_id FK
         uuid place_id FK
         integer position
-        time planned_start "nullable"
-        integer duration_minutes "nullable"
-        string notes "nullable"
+        time planned_start "có thể rỗng"
+        integer duration_minutes "có thể rỗng"
+        string notes "có thể rỗng"
     }
 ```
 
-## Ownership and constraints to implement
+## Quyền sở hữu và constraint cần triển khai
 
-| Rule | Planned enforcement and owner |
+| Quy tắc | Cách thực thi dự kiến và task sở hữu |
 | --- | --- |
-| Account identity | `users.login` unique; BE-101 stores a password hash and bootstraps without a default secret. |
-| Place access | `places.owner_id` references `users.id`; every place query includes authenticated owner ID. `place_sources` inherit ownership through `places`. BE-201/202/205 own migration and behavior. |
-| Trip access | `trips.owner_id` references `users.id`; every trip query includes authenticated owner ID. `trip_days` inherit ownership through `trips`. BE-301/302 own migration and behavior. |
-| Item owner equality | An item can link only a place whose `owner_id` equals its trip's `owner_id`. The trip application service resolves both through owner-scoped contracts inside the write transaction. Simple FKs alone do not enforce this cross-table equality; the initial design uses application validation and BE-301/303 must test it. A redundant owner column plus composite FKs would require a separate ADR. |
-| Dates and ordering | `trips.start_date <= end_date`; `trip_days` unique on `(trip_id, local_date)` and within the trip range; `trip_items` unique on `(trip_day_id, position)`, with nonnegative position and positive duration when supplied. Application validation handles the cross-row range and timezone rules. |
-| Place history | Archive a referenced place with `archived_at`; do not cascade-delete trip history. Trip reads can still resolve the archived place's stored fields. |
-| Search and scale | Index owner foreign keys and owner-scoped list queries. Use a GiST index on non-null place geography and `ST_DWithin` in meters. BE-204 verifies the spatial query on PostGIS. |
+| Danh tính tài khoản | `users.login` unique; BE-101 lưu hash mật khẩu và bootstrap không có secret mặc định. |
+| Truy cập place | `places.owner_id` tham chiếu `users.id`; mọi place query có user ID đã xác thực. `place_sources` kế thừa owner qua `places`. BE-201/202/205 sở hữu schema/hành vi. |
+| Truy cập trip | `trips.owner_id` tham chiếu `users.id`; mọi trip query có user ID đã xác thực. `trip_days` kế thừa owner qua `trips`. BE-301/302 sở hữu schema/hành vi. |
+| Cùng owner của item | Item chỉ liên kết place có `owner_id` bằng owner của trip. Trip application service đọc cả hai qua contract có owner scope trong transaction ghi. FK đơn giản không bảo đảm đẳng thức giữa hai bảng; thiết kế đầu dùng application validation, BE-301/303 phải test. Thêm owner column dư và composite FK sau này cần ADR riêng. |
+| Ngày và thứ tự | `trips.start_date <= end_date`; `trip_days` unique `(trip_id, local_date)` và nằm trong khoảng trip; `trip_items` unique `(trip_day_id, position)`, position không âm và duration dương nếu có. Application validation xử lý khoảng ngày qua nhiều hàng và timezone. |
+| Lịch sử place | Archive place được tham chiếu bằng `archived_at`; không cascade-delete lịch sử trip. Trip read vẫn có thể lấy dữ liệu đã lưu của place archived. |
+| Tìm kiếm/quy mô | Index owner FK và list query có owner. Dùng GiST cho geography không rỗng và `ST_DWithin` tính bằng mét. BE-204 kiểm chứng SQL không gian trên PostGIS. |
 
-These are design requirements, not claims about existing SQL. Keep schema changes in Flyway and Hibernate at `ddl-auto=validate`. Optional expenses and provider data are outside the MVP ERD. [ADR 0003](adr/0003-session-authentication.md) defines principal identity; [ADR 0004](adr/0004-module-ownership.md) defines module boundaries; [ADR 0005](adr/0005-trip-lifecycle-and-revision.md) defines trip state and concurrency.
+Đây là yêu cầu thiết kế, không phải khẳng định SQL đã tồn tại. Migration nằm trong Flyway và Hibernate dùng `ddl-auto=validate`. Expense/provider tùy chọn nằm ngoài ERD MVP. [ADR 0003](adr/0003-session-authentication.md) chốt principal; [ADR 0004](adr/0004-module-ownership.md) chốt ranh giới; [ADR 0005](adr/0005-trip-lifecycle-and-revision.md) chốt trạng thái và đồng thời của trip.

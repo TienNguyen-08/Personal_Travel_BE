@@ -1,35 +1,35 @@
-# ADR 0005: Trip lifecycle and one revision protocol
+# ADR 0005: Vòng đời trip và một giao thức revision
 
-Status: Accepted for BE-005 (2026-12-08)
+Trạng thái: Đã chấp nhận cho BE-005 (2026-12-08)
 
-## Context
+## Bối cảnh
 
-Itinerary order, dates, item edits, and status can be changed by competing requests. The master plan requires stale writes to fail instead of silently overwriting data, and terminal-state edit rules must be defined before trip implementation.
+Thứ tự itinerary, ngày, item và status có thể bị nhiều request sửa đồng thời. Kế hoạch yêu cầu ghi cũ phải thất bại thay vì ghi đè âm thầm; quy tắc sửa terminal state cần chốt trước khi triển khai trip.
 
-## Decision
+## Quyết định
 
-- A trip starts in `DRAFT` at revision `0`. The complete transition table is:
+- Trip bắt đầu ở `DRAFT`, revision `0`. Bảng chuyển trạng thái đầy đủ:
 
-  | Current state | Allowed next states |
+  | Trạng thái hiện tại | Trạng thái tiếp theo hợp lệ |
   | --- | --- |
   | `DRAFT` | `PLANNED`, `CANCELLED` |
   | `PLANNED` | `IN_PROGRESS`, `CANCELLED` |
   | `IN_PROGRESS` | `COMPLETED`, `CANCELLED` |
-  | `COMPLETED` | None |
-  | `CANCELLED` | None |
+  | `COMPLETED` | Không có |
+  | `CANCELLED` | Không có |
 
-  All transitions absent from the table, including self-transitions, are rejected. `COMPLETED` and `CANCELLED` are terminal.
-- Title and itinerary edits are allowed in `DRAFT`, `PLANNED`, and `IN_PROGRESS`. Date changes and trip deletion are allowed only in `DRAFT` or `PLANNED`. No trip metadata, status, date, or itinerary writes are allowed in a terminal state; reads remain available. A rejected write does not increment revision.
-- Each update of an existing trip, including status, metadata, dates, item add/edit/remove, reorder/move, and deletion, supplies the revision observed by the client. JSON command requests carry `expectedRevision`; DELETE requests use a strong `If-Match` value encoding the same revision so they need no body. The API adapter normalizes both into one application command value. Successful reads and writes expose the current revision. BE-303/BE-304 will fix the exact wire schema and document it in OpenAPI.
-- An application service starts one database transaction, loads the owner-scoped trip row with a write lock, compares `expectedRevision`, checks lifecycle and all affected day/item/place IDs and ownership, then performs the full mutation and increments revision exactly once. A stale revision returns 409. Invalid or unauthorized input leaves all data and revision unchanged. No external provider call occurs inside this transaction.
-- Reorder/move updates positions atomically without a transient unique `(trip_day_id, position)` collision, using temporary positions or a deferred constraint chosen with the migration. Date edits reject removal of a day containing items; new/empty days are created/removed in the same transaction. The trip timezone is an IANA zone and governs local itinerary dates and times.
+  Chuyển trạng thái không có trong bảng, kể cả tự chuyển, bị từ chối. `COMPLETED` và `CANCELLED` là terminal.
+- Có thể sửa tiêu đề và itinerary khi `DRAFT`, `PLANNED` hoặc `IN_PROGRESS`. Chỉ cho đổi ngày/xóa trip khi `DRAFT` hoặc `PLANNED`. Terminal state không cho ghi metadata, status, ngày hoặc itinerary; vẫn cho đọc. Request bị từ chối không tăng revision.
+- Mọi cập nhật trip hiện có, gồm status, metadata, ngày, thêm/sửa/xóa item, đổi thứ tự/chuyển ngày và xóa trip, đều cung cấp revision client đã đọc. JSON command dùng `expectedRevision`; DELETE dùng strong `If-Match` mã hóa cùng revision để không cần body. API adapter chuẩn hóa cả hai thành một giá trị command. Response đọc/ghi thành công trả revision hiện tại. BE-303/304 chốt wire schema cụ thể trong OpenAPI.
+- Application service mở một DB transaction, khóa ghi hàng trip có owner scope, so sánh `expectedRevision`, kiểm tra lifecycle và ID/owner của day, item, place liên quan, rồi thực hiện toàn bộ thay đổi và tăng revision đúng một lần. Revision cũ trả 409. Input sai hoặc không có quyền không thay đổi dữ liệu/revision. Không gọi provider ngoài trong transaction.
+- Reorder/move phải tránh va chạm tạm thời với unique `(trip_day_id, position)` bằng position tạm hoặc deferred constraint chọn lúc migration. Đổi ngày từ chối loại bỏ day còn item; tạo/xóa day mới/rỗng trong cùng transaction. Timezone trip là IANA zone, dùng để hiểu ngày/giờ itinerary local.
 
-## Alternatives considered
+## Phương án đã cân nhắc
 
-- Per-item optimistic versions cannot protect ordering across multiple items and days as one operation.
-- Last-write-wins loses concurrent edits without a visible conflict.
-- A full polymorphic State hierarchy adds classes before transitions have distinct complex behavior; an enum and explicit transition table suffice.
+- Version riêng từng item không bảo vệ một thao tác sắp thứ tự qua nhiều item/day.
+- Last-write-wins làm mất chỉnh sửa đồng thời mà client không thấy conflict.
+- Full State Pattern thêm class trước khi transition có hành vi đủ phức tạp; enum và bảng transition là đủ lúc đầu.
 
-## Consequences and verification
+## Hệ quả và kiểm chứng
 
-BE-035 tests every allowed and forbidden transition. BE-303 through BE-305 test stale revisions, separate-transaction races, owner checks, invalid moves, date rollback, and terminal-state writes. BE-003 defines the shared 409 Problem Details shape. This ADR establishes the protocol; no trip API or schema is implemented yet.
+BE-035 test mọi transition hợp lệ/bị cấm. BE-303 đến BE-305 test revision cũ, race ở transaction độc lập, owner, move sai, rollback đổi ngày và ghi vào terminal state. BE-003 định nghĩa Problem Details cho 409. ADR này chốt giao thức; chưa có trip API hoặc schema.

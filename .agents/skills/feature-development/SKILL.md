@@ -1,8 +1,8 @@
 ---
 name: feature-development
-description: Execute an assigned Java backend feature task from acceptance criteria through implementation, tests, review, and evidence.
+description: Thực hiện BE task Java backend từ tiêu chí nghiệm thu đến triển khai, test, review và bằng chứng.
 ---
 
-# Feature development
+# Phát triển tính năng
 
-Follow the feature workflow in `docs/AGENT_WORKFLOWS.md`. Select a dependency-ready BE task and read its phase gate. Make the behavior and affected files explicit before editing. Use requirement, design, development, database, and testing skills only when their specific concerns apply. Implement a complete scoped slice, run `bash scripts/quality_gate.sh` and relevant tests, review the diff, and report evidence. `task_state.py done` requires an existing commit and evidence file; leave the task in progress if those are unavailable.
+Theo quy trình tính năng trong `docs/AGENT_WORKFLOWS.md`. Chọn BE task đã đủ phụ thuộc và đọc gate của phase. Trước khi sửa, xác định hành vi và file ảnh hưởng. Chỉ dùng skill yêu cầu, thiết kế, phát triển, DB và test khi đúng mối quan tâm của task. Triển khai lát cắt hoàn chỉnh, chạy `bash scripts/quality_gate.sh` và test liên quan, review diff, tạo `backend-java/docs/reviews/BE-NNN.md` với luồng kiến trúc và kết quả test thực tế. `task_state.py done` cần commit, bằng chứng và file review; nếu thiếu thì giữ task đang làm.

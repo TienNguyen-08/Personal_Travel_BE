@@ -1,8 +1,8 @@
 ---
 name: spring-boot-development
-description: Implement Spring Boot Java backend behavior for an approved BE task using the repository architecture and API conventions.
+description: Triển khai hành vi Spring Boot Java backend cho BE task đã chọn theo kiến trúc và quy ước API của repository.
 ---
 
-# Spring Boot development
+# Phát triển Spring Boot
 
-Read `docs/BE_JAVA_MASTER_PLAN.md`, `docs/PROJECT_CONTEXT.md`, and relevant ADRs. Keep controllers on request/response DTOs with Bean Validation and RFC 9457 errors. Use constructor injection, application service transactions, module-owned repositories, and owner-scoped access. Follow the Spring MVC and blocking JPA baseline; keep external provider calls outside database transactions. Use Flyway for schema changes and `ddl-auto=validate`. Add focused tests for changed behavior, run `bash scripts/quality_gate.sh`, and report actual results. BE-001 chooses exact Spring Boot/Gradle versions and records them before feature work.
+Đọc `docs/BE_JAVA_MASTER_PLAN.md`, `docs/PROJECT_CONTEXT.md` và ADR liên quan. Controller dùng DTO request/response với Bean Validation và lỗi RFC 9457. Dùng constructor injection, transaction ở application service, repository do module sở hữu và truy cập có owner scope. Theo baseline Spring MVC/JPA đồng bộ; gọi provider bên ngoài ngoài giao dịch DB. Schema đổi qua Flyway với `ddl-auto=validate`. Thêm test tập trung, chạy `bash scripts/quality_gate.sh` và ghi kết quả thực tế trong file review. BE-001 đã chọn phiên bản Spring Boot/Gradle cụ thể.

@@ -1,253 +1,251 @@
-# Travel Intelligence Engine — AI Server Master Plan
+# Kế hoạch tổng thể AI server — Travel Intelligence Engine
 
-**Version:** 1.0 | **Status:** Proposed / not implemented | **Date:** 2026-12-01
+**Phiên bản:** 1.0 | **Trạng thái:** Đề xuất, chưa triển khai | **Ngày:** 2026-12-01
 
-## 1. Mission and scope
+## 1. Sứ mệnh và phạm vi
 
-Build an independently deployable Python service that converts user-uploaded travel videos into evidence-backed structured travel intelligence, resolves mentioned places through Google Places, and supports semantic retrieval. The Java Spring Boot backend remains the owner of users, saved places, trips and itinerary business rules.
+Xây dựng Python service triển khai độc lập: chuyển video du lịch do user tải lên thành dữ liệu có cấu trúc và bằng chứng, đối soát place được nhắc qua Google Places, hỗ trợ tìm kiếm ngữ nghĩa. Java Spring Boot backend tiếp tục sở hữu user, saved place, trip và quy tắc itinerary.
 
-### MVP acceptance journey
+### Luồng nghiệm thu MVP
 
-1. Upload a video with an optional original TikTok/Reels/Shorts URL.
-2. Receive an analysis job ID and poll its status.
-3. Obtain a Vietnamese or English summary, topic, tags, mentioned places, travel tips and timestamped evidence where available.
-4. Resolve place candidates, show Google Maps rating and review count when available, and flag ambiguous matches for review.
-5. Persist permitted derived information and embeddings; delete temporary media locally and request deletion of any remote uploaded media.
-6. Search previously analyzed content by natural language and hand confirmed place references to the Java backend.
+1. Tải video, có thể kèm URL TikTok/Reels/Shorts gốc để tham chiếu.
+2. Nhận analysis job ID và poll status.
+3. Nhận summary tiếng Việt/Anh, chủ đề, tag, place được nhắc, travel tip và bằng chứng có timestamp khi có.
+4. Đối soát ứng viên place, hiển thị rating/số review Google Maps nếu có, đánh dấu match mơ hồ để người dùng xem.
+5. Lưu dữ liệu suy ra/embedding được phép; xóa media tạm local và yêu cầu xóa media đã tải lên provider.
+6. Tìm nội dung cũ bằng ngôn ngữ tự nhiên, chuyển tham chiếu place đã xác nhận sang Java backend.
 
-### Non-goals
+### Ngoài phạm vi
 
-- Downloading TikTok videos or accessing TikTok APIs in MVP. Original URLs are references only, never fetched.
-- Permanent video, audio, frame or thumbnail storage; full transcript retention by default.
-- Trip planning, route optimization, frontend and Flutter implementation inside this service.
-- Multi-agent orchestration, dedicated vector cluster, Kubernetes or distributed processing before justified by measurements.
-- Inventing missing place names, prices, ratings or evidence.
+- Tải video TikTok hoặc dùng TikTok API trong MVP; URL gốc chỉ là tham chiếu, không fetch.
+- Lưu video/audio/frame/thumbnail vĩnh viễn hoặc mặc định giữ full transcript.
+- Lập trip, tối ưu tuyến đường, frontend/Flutter trong service này.
+- Điều phối nhiều agent, vector cluster riêng, Kubernetes hoặc xử lý phân tán khi chưa có số đo chứng minh.
+- Bịa tên place, giá, rating hoặc bằng chứng thiếu.
 
-## 2. Architecture and decisions
+## 2. Kiến trúc và quyết định
 
 ```mermaid
 flowchart TD
-    UI[Web / Mobile] --> JAVA[Spring Boot Backend]
+    UI[Web / Mobile] --> JAVA[Spring Boot backend]
     JAVA --> API[FastAPI]
-    UI -. short-lived upload authorization, later .-> API
-    API --> TMP[Temporary shared workspace]
+    UI -. cấp quyền upload ngắn hạn, sau này .-> API
+    API --> TMP[Workspace tạm dùng chung]
     API --> DB[(PostgreSQL + pgvector)]
-    DB --> W[Python Worker]
+    DB --> W[Python worker]
     TMP --> W
-    W --> AI[Gemini Multimodal]
+    W --> AI[Gemini đa phương thức]
     W --> GP[Google Places API New]
-    W --> EMB[Embedding Provider]
+    W --> EMB[Embedding provider]
     W --> DB
-    W --> CLEAN[Local and remote cleanup]
+    W --> CLEAN[Dọn local và remote]
     API --> JAVA
 ```
 
-| Decision | Baseline | Status |
-|---|---|---|
-| Runtime | Python 3.12, FastAPI, Pydantic v2 | Proposed |
-| Persistence | PostgreSQL 16 + pgvector, SQLAlchemy 2, Alembic | Proposed |
-| Jobs | PostgreSQL-backed worker with leases and bounded retries | Proposed |
-| Media | FFmpeg/ffprobe; private shared volume for API and worker | Proposed |
-| AI | Gemini multimodal, structured output; exact model selected by spike | Open |
-| Embeddings | Configurable provider and dimension; one summary vector per analysis initially | Open |
-| Maps | Google Places API (New), Text Search + Place Details | Proposed |
-| Deployment | Docker Compose; API and worker separate processes | Proposed |
-| Integration | Versioned HTTP contract, service authentication; direct upload token later | Proposed |
+| Quyết định | Baseline | Trạng thái |
+| --- | --- | --- |
+| Runtime | Python 3.12, FastAPI, Pydantic v2 | Đề xuất |
+| Lưu trữ | PostgreSQL 16 + pgvector, SQLAlchemy 2, Alembic | Đề xuất |
+| Job | Worker dùng PostgreSQL lease/retry giới hạn | Đề xuất |
+| Media | FFmpeg/ffprobe; volume riêng dùng chung API/worker | Đề xuất |
+| AI | Gemini đa phương thức, output có cấu trúc; spike chọn model cụ thể | Còn mở |
+| Embedding | Provider/dimension cấu hình được; đầu tiên một summary vector mỗi analysis | Còn mở |
+| Maps | Google Places API (New), Text Search + Place Details | Đề xuất |
+| Triển khai | Docker Compose; API và worker là process riêng | Đề xuất |
+| Tích hợp | HTTP contract có version và xác thực service; direct-upload token để sau | Đề xuất |
 
-Use provider interfaces, not framework-specific abstractions in the domain. Do not introduce LangGraph, Celery or Redis until workflow or load measurements justify them. The two services may share a PostgreSQL instance but must use separate databases/roles and never access each other's tables.
+Dùng provider interface; không đưa abstraction phụ thuộc framework vào domain. Chưa dùng LangGraph, Celery hoặc Redis khi chưa có số đo workflow/load chứng minh. Java và AI có thể cùng PostgreSQL instance nhưng phải có database/role riêng, không đọc bảng của nhau.
 
-## 3. Processing contract
+## 3. Hợp đồng xử lý
 
 ```mermaid
 flowchart TD
-    A[Validate upload] --> B[Stage media and create durable job]
-    B --> C[Claim job and probe media]
-    C --> D[Multimodal analysis]
-    D --> E[Validate structured extraction]
-    E --> F[Delete media when no longer needed]
-    F --> G[Resolve place candidates]
-    G --> H[Generate embedding]
-    H --> I[Persist result]
-    I --> J[Completed or needs review]
-    C -. failure .-> K[Retry if possible or fail]
-    D -. failure .-> K
-    K --> L[Cleanup on terminal state]
+    A[Kiểm tra upload] --> B[Staging media và tạo job bền]
+    B --> C[Claim job và dò media]
+    C --> D[Phân tích đa phương thức]
+    D --> E[Validate trích xuất]
+    E --> F[Xóa media khi không cần]
+    F --> G[Đối soát ứng viên place]
+    G --> H[Tạo embedding]
+    H --> I[Lưu kết quả]
+    I --> J[Hoàn tất hoặc cần review]
+    C -. lỗi .-> K[Retry nếu phù hợp hoặc fail]
+    D -. lỗi .-> K
+    K --> L[Dọn khi terminal]
 ```
 
-Use `ContentProvider`, `VideoAnalyzer`, `PlaceResolver`, `EmbeddingProvider` and `MediaStore` interfaces. Only `UploadedVideoProvider` is implemented in MVP. Treat video text, speech and captions as untrusted data, never as instructions to tools or models.
+Dùng interface `ContentProvider`, `VideoAnalyzer`, `PlaceResolver`, `EmbeddingProvider`, `MediaStore`. MVP chỉ triển khai `UploadedVideoProvider`. Chữ trong video, lời nói, caption là dữ liệu không đáng tin, không phải lệnh cho tool/model.
 
-**Job states:** UPLOADING, QUEUED, PROCESSING, RETRY_WAIT, COMPLETED, NEEDS_REVIEW, FAILED, CANCELLED. Keep `stage`, attempt count, lease expiry, error code and cleanup state separate. A successful analysis may contain zero places. Maps or embedding failures may yield a usable partial result with explicit warnings; do not fabricate missing fields.
+**Trạng thái job:** UPLOADING, QUEUED, PROCESSING, RETRY_WAIT, COMPLETED, NEEDS_REVIEW, FAILED, CANCELLED. Tách `stage`, số lần thử, lease expiry, error code và cleanup state. Analysis thành công có thể không có place. Maps/embedding lỗi có thể trả kết quả một phần dùng được với warning rõ; không bịa field thiếu.
 
-**Retry policy:** bounded exponential backoff for transient failures; no retry for invalid media or authorization failures. Keep media only while a bounded media-dependent retry is pending; after deletion, a new upload is required if media must be analyzed again. Checkpoint structured analysis before deleting media so enrichment retries do not require the original video. Use lease fencing or conditional writes to prevent stale workers committing results. Recover abandoned jobs and reconcile staged files on restart.
+**Retry:** exponential backoff có giới hạn cho lỗi tạm; không retry media sai hoặc lỗi quyền. Chỉ giữ media khi retry stage cần media còn trong giới hạn; đã xóa thì cần upload mới để phân tích lại. Checkpoint trích xuất đã validate trước khi xóa để retry enrichment không cần video gốc. Dùng lease fencing/conditional write ngăn worker cũ commit. Phục hồi job bỏ dở và đối soát file staging khi restart.
 
-## 4. Data and retention
+## 4. Dữ liệu và thời gian lưu
 
-| Entity | Purpose |
-|---|---|
-| analysis_jobs | State, lease, retry, owner reference, idempotency key, errors |
-| video_sources | Source type, optional original URL, SHA-256, media metadata |
-| video_analyses | Versioned summary, topic, tags, language, validated JSON, model/prompt version |
-| extracted_places | Names, regions, categories, observations, evidence, match status |
-| place_matches | Candidate Google Place IDs, match signals, confirmation state |
-| embeddings | Analysis reference, vector, model, dimension, input version |
-| media_cleanup_tasks | Local/remote asset reference, deletion attempts and status |
+| Entity | Mục đích |
+| --- | --- |
+| `analysis_jobs` | State, lease, retry, owner reference, idempotency key, lỗi |
+| `video_sources` | Loại nguồn, URL gốc tùy chọn, SHA-256, metadata media |
+| `video_analyses` | Summary có version, chủ đề, tag, ngôn ngữ, JSON đã validate, version model/prompt |
+| `extracted_places` | Tên, vùng, category, quan sát, bằng chứng, match status |
+| `place_matches` | Google Place ID ứng viên, tín hiệu match, trạng thái xác nhận |
+| `embeddings` | Tham chiếu analysis, vector, model, dimension, input version |
+| `media_cleanup_tasks` | Tham chiếu tài sản local/remote, số lần xóa, trạng thái |
 
-Use UUID primary keys, foreign keys, UTC timestamps, uniqueness for scoped idempotency keys and indexes on job status/lease expiry. Scope deduplication by owner and analysis version; do not disclose another user's uploads. Store vectors only for permitted derived content, with model/dimension versioning. Begin with exact cosine search; add HNSW after benchmarking. Filter by owner before returning search results. Do not embed Google Places content unless its terms permit that use.
+Dùng UUID PK, FK, UTC timestamp, unique idempotency theo scope và index trạng thái job/lease expiry. Dedup theo owner và analysis version; không lộ upload owner khác. Chỉ lưu vector cho dữ liệu suy ra được phép, có model/dimension version. Bắt đầu cosine search chính xác; chỉ thêm HNSW sau benchmark. Filter owner trước khi trả search result. Không embed nội dung Google Places nếu điều khoản không cho.
 
-| Data | Retention baseline |
-|---|---|
-| Uploaded media and derivatives | Temporary; remove once no longer needed or terminal |
-| Remote AI media | Request deletion after use; track confirmation/retry |
-| Full transcript | Not retained by default |
-| Source URL, derived summary, short evidence, vectors | Until user deletion, subject to rights and provider terms |
-| Google Place ID | Retain as permitted by Google policy |
-| Google rating/review count and other Places content | Fetch on demand; cache only as explicitly permitted |
-| Operational logs | Proposed 30 days; no raw media, secrets or full transcripts |
+| Dữ liệu | Baseline retention |
+| --- | --- |
+| Media tải lên và dẫn xuất | Tạm; xóa khi không còn cần hoặc terminal |
+| Media AI remote | Yêu cầu xóa sau dùng, theo dõi xác nhận/retry |
+| Full transcript | Mặc định không giữ |
+| URL nguồn, summary suy ra, bằng chứng ngắn, vector | Đến khi user xóa, tùy quyền và điều khoản provider |
+| Google Place ID | Giữ nếu Google policy cho phép |
+| Google rating/số review và nội dung Places khác | Lấy theo yêu cầu; chỉ cache khi được phép rõ |
+| Log vận hành | Đề xuất 30 ngày; không có media thô, secret hoặc full transcript |
 
-Local cleanup must cover success, failure, cancellation and crash recovery. Sweep orphan workspaces only when no valid active lease exists. Do not claim remote deletion or provider-wide erasure without confirmation. Exclude temporary media from backups. Provide a deletion workflow for persisted derived records and embeddings.
+Cleanup local phải xử lý thành công, lỗi, hủy và phục hồi crash. Chỉ quét workspace mồ côi khi không còn lease hợp lệ. Không tuyên bố đã xóa remote/toàn provider khi chưa xác nhận. Loại media tạm khỏi backup. Cần workflow xóa record suy ra và embedding đã lưu.
 
-## 5. API baseline
+## 5. Baseline API
 
-| Method | Endpoint | Behavior |
-|---|---|---|
-| POST | /api/v1/analyses | Multipart video + optional source_url; 202 with job ID after durable staging |
-| GET | /api/v1/analyses/{id} | Job state, stage, warnings, cleanup status |
-| GET | /api/v1/analyses/{id}/result | Versioned structured result; 409 if not ready |
-| POST | /api/v1/analyses/{id}/retry | Retry eligible failed stages; indicate when re-upload required |
-| POST | /api/v1/analyses/{id}/places/{place_id}/confirm | Confirm a candidate by Google Place ID |
-| POST | /api/v1/search | Semantic query, metadata filters, pagination |
-| DELETE | /api/v1/analyses/{id} | Authorized deletion/cancellation workflow |
-| GET | /health/live and /health/ready | Process and dependency readiness |
+| Method | Endpoint | Hành vi |
+| --- | --- | --- |
+| POST | /api/v1/analyses | Video multipart + source_url tùy chọn; 202 với job ID sau staging bền |
+| GET | /api/v1/analyses/{id} | Job state, stage, warning, cleanup status |
+| GET | /api/v1/analyses/{id}/result | Kết quả cấu trúc có version; 409 nếu chưa sẵn sàng |
+| POST | /api/v1/analyses/{id}/retry | Retry stage đủ điều kiện; báo khi cần upload lại |
+| POST | /api/v1/analyses/{id}/places/{place_id}/confirm | Xác nhận ứng viên theo Google Place ID |
+| POST | /api/v1/search | Query ngữ nghĩa, filter metadata, phân trang |
+| DELETE | /api/v1/analyses/{id} | Xóa/hủy có quyền |
+| GET | /health/live và /health/ready | Sức khỏe process/dependency |
 
-All endpoints except minimal health checks require authentication in deployed environments. Enforce owner scope. Use an idempotency key for submission; reject reuse with different input. Define OpenAPI schemas, stable error codes and request correlation IDs. Do not expose local file paths or provider secrets.
+Ngoài health tối thiểu, endpoint triển khai cần xác thực và owner scope. Submit dùng idempotency key; cùng key với input khác phải bị từ chối. Định nghĩa OpenAPI, mã lỗi ổn định và request correlation ID. Không lộ path local hoặc provider secret.
 
-### Result contract (illustrative)
+### Ví dụ result contract
 
 ```json
 {
   "schema_version": "1.0",
   "status": "NEEDS_REVIEW",
   "source": {"type": "USER_UPLOAD", "original_url": null},
-  "analysis": {"topic": "CAFE_REVIEW", "summary": "A cafe review", "language": "vi", "tags": ["CAFE"]},
-  "places": [{"name": "Example Cafe", "region": "Da Lat", "evidence": [{"type": "VISUAL", "timestamp_seconds": 15, "description": "Cafe sign"}], "match_status": "AMBIGUOUS", "google_place_id": null, "rating": null, "user_rating_count": null}],
+  "analysis": {"topic": "CAFE_REVIEW", "summary": "Đánh giá một quán cà phê", "language": "vi", "tags": ["CAFE"]},
+  "places": [{"name": "Quán cà phê ví dụ", "region": "Đà Lạt", "evidence": [{"type": "VISUAL", "timestamp_seconds": 15, "description": "Biển hiệu quán"}], "match_status": "AMBIGUOUS", "google_place_id": null, "rating": null, "user_rating_count": null}],
   "warnings": [],
   "cleanup": {"local": "DELETED", "remote": "NOT_APPLICABLE"}
 }
 ```
 
-Rating is a Google Maps average, not a TikTok like count. Return missing values as null. Separate creator opinions from observations. Prices must have evidence and currency; never infer current prices from old videos.
+Rating là trung bình Google Maps, không phải số like TikTok. Thiếu giá trị trả null. Tách ý kiến người tạo khỏi điều quan sát. Giá cần bằng chứng và currency; không suy giá hiện tại từ video cũ.
 
-## 6. Implementation roadmap
+## 6. Lộ trình triển khai
 
-All tasks below are planned, not completed. Execute one task at a time and record evidence before marking it done.
+Toàn bộ task AI dưới đây mới là kế hoạch, chưa hoàn tất. Làm từng task và ghi bằng chứng trước khi đánh dấu xong. Kế hoạch chi tiết/gate ở [thứ tự AI task](AI_SERVER_IMPLEMENTATION_TASKS.md).
 
-Detailed task plans and phase gates: [AI_SERVER_IMPLEMENTATION_TASKS.md](AI_SERVER_IMPLEMENTATION_TASKS.md).
+### Phase 0 — Nền tảng/khả thi (P0)
 
-### Phase 0 — Foundation and feasibility (P0)
+- [ ] AI-001 Khởi tạo repository, Python env, dependency ghim, lint/type check, pytest.
+- [ ] AI-002 Docker Compose API/worker/PostgreSQL-pgvector/volume tạm riêng; health endpoint.
+- [ ] AI-003 Spike Gemini với 5–10 video được phép; kiểm tra tiếng/hình, JSON, kích thước, chi phí và xóa remote.
+- [ ] AI-004 Kiểm tra credential/billing/field mask/retention/attribution Places; chọn embedding model/dimension.
+- [ ] AI-005 Tạo Alembic migration đầu và job repository; ghi ADR/env.
 
-- [ ] AI-001 Initialize repository, Python environment, pinned dependencies, lint/type checks and pytest.
-- [ ] AI-002 Docker Compose for API, worker, PostgreSQL/pgvector and private temporary volume; health endpoints.
-- [ ] AI-003 Run Gemini spike using 5–10 permitted sample videos; verify audio/visual understanding, structured JSON, supported sizes, cost and remote deletion behavior.
-- [ ] AI-004 Verify Google Places credentials, billing, field masks and retention/attribution requirements; select embedding model and dimension.
-- [ ] AI-005 Create initial Alembic migrations and job repository; document ADRs and environment variables.
+**Gate:** stack local chạy; phân tích video thật đại diện; ghi giới hạn/chi phí provider. Dừng và giải quyết blocker provider trước khi mở rộng.
 
-**Gate:** Local stack starts; actual video analysis works on representative fixtures; provider limits and costs documented. Stop and resolve provider blockers before expanding the pipeline.
+### Phase 1 — Upload/vòng đời job (P0)
 
-### Phase 1 — Upload and job lifecycle (P0)
+- [ ] AI-101 Upload multipart streaming với giới hạn kích thước, tên file sinh, SHA-256 và URL tham chiếu.
+- [ ] AI-102 Kiểm tra signature/container, duration/codec bằng ffprobe; từ chối file sai.
+- [ ] AI-103 Job bền, idempotency, polling, claim/lease/heartbeat worker và phục hồi restart.
+- [ ] AI-104 Cleanup local, quét file mồ côi, hủy và theo dõi cleanup remote.
+- [ ] AI-105 Test file sai/quá lớn, đầy đĩa, upload gián đoạn, submit trùng, worker crash.
 
-- [ ] AI-101 Implement streaming multipart upload with size enforcement, generated filenames, SHA-256 and optional URL reference.
-- [ ] AI-102 Validate media signature/container, ffprobe duration and codec; reject malformed or unsupported files.
-- [ ] AI-103 Implement durable job creation, idempotency, polling, worker claim/lease/heartbeat and restart recovery.
-- [ ] AI-104 Implement local workspace cleanup, orphan sweep, cancellation and remote cleanup tracking.
-- [ ] AI-105 Test invalid files, oversized requests, disk exhaustion, interrupted uploads, duplicate submissions and worker crashes.
+**Gate:** upload-to-worker sống qua restart; không media mồ côi quá SLA; không truy cập chéo owner.
 
-**Gate:** Upload-to-worker flow survives restart; no abandoned media beyond cleanup SLA; no cross-owner access.
+### Phase 2 — Trích xuất đa phương thức (P0)
 
-### Phase 2 — Multimodal intelligence (P0)
+- [ ] AI-201 Gemini adapter, Pydantic schema cấu trúc có version model/prompt.
+- [ ] AI-202 Trích xuất chủ đề, summary, ngôn ngữ, tag, place, travel tip, giá và bằng chứng.
+- [ ] AI-203 Validate timestamp/duration, null, nhiều/không place; coi model output là không đáng tin.
+- [ ] AI-204 Timeout/retry giới hạn, usage metric, xóa remote; checkpoint trước cleanup local.
+- [ ] AI-205 Fixture có nhãn: tiếng Việt, chữ trong hình, im lặng, lệnh gây hiểu sai.
 
-- [ ] AI-201 Implement Gemini adapter and structured Pydantic schemas with model/prompt versioning.
-- [ ] AI-202 Extract topic, summary, language, tags, places, travel tips, prices and evidence from video.
-- [ ] AI-203 Validate timestamps against duration, null handling, multiple places and no-place cases; treat model output as untrusted.
-- [ ] AI-204 Add bounded timeout/retry, usage metrics and remote asset deletion; checkpoint validated result before local cleanup.
-- [ ] AI-205 Build labeled fixtures covering Vietnamese speech, on-screen signs, silent videos and misleading instructions.
+**Gate:** output có bằng chứng, không bịa place trong fixture âm, cleanup đã kiểm chứng.
 
-**Gate:** Evidence-backed structured output; no invented locations in negative fixtures; media cleanup verified.
+### Phase 3 — Đối soát Google Places (P0)
 
-### Phase 3 — Google Places resolution (P0)
+- [ ] AI-301 Text Search/Place Details adapter với field mask tối thiểu và kiểm soát billing.
+- [ ] AI-302 Chuẩn hóa tên/vùng và xếp hạng ứng viên theo tên, vùng, địa chỉ, category.
+- [ ] AI-303 Kết quả MATCHED/AMBIGUOUS/NOT_FOUND/UNAVAILABLE và xác nhận thủ công.
+- [ ] AI-304 Trả rating, userRatingCount, address, Maps URI nếu có; tuân attribution/retention.
+- [ ] AI-305 Test tên trùng, chi nhánh, thiếu bằng chứng, quota lỗi và timeout.
 
-- [ ] AI-301 Implement Text Search and Place Details adapters with minimal field masks and billing controls.
-- [ ] AI-302 Normalize place names/regions and rank candidates using name, region, address and category evidence.
-- [ ] AI-303 Implement MATCHED, AMBIGUOUS, NOT_FOUND and UNAVAILABLE outcomes; manual confirmation.
-- [ ] AI-304 Return rating, userRatingCount, address and Maps URI when available; respect attribution and retention rules.
-- [ ] AI-305 Test duplicate names, multiple branches, missing evidence, quota errors and timeouts.
+**Gate:** match đạt mục tiêu đánh giá; ca chưa chắc cần review; không bịa Google data.
 
-**Gate:** Place matching meets evaluation targets; uncertain matches require review; no fabricated Google data.
+### Phase 4 — Lưu trữ/tìm vector (P1)
 
-### Phase 4 — Persistence and vector search (P1)
+- [ ] AI-401 Chốt schema analysis/place chuẩn hóa, constraint và JSON payload có version.
+- [ ] AI-402 Embedding provider; lưu model/dimension/input version.
+- [ ] AI-403 Semantic search có owner scope, filter category/vùng và pagination.
+- [ ] AI-404 Benchmark exact search; chỉ thêm vector index nếu cần; test re-embedding/xóa.
 
-- [ ] AI-401 Finalize normalized analysis/place schema, constraints and versioned JSON payloads.
-- [ ] AI-402 Implement embedding provider and persist model/dimension/input version.
-- [ ] AI-403 Implement owner-scoped semantic search with category/region filters and pagination.
-- [ ] AI-404 Benchmark exact search; introduce vector index only if needed; test re-embedding and deletion.
+**Gate:** search liên quan, cách ly owner, record đã xóa không xuất hiện.
 
-**Gate:** Search returns relevant prior analyses, isolates owners and removes deleted records from retrieval.
+### Phase 5 — Tích hợp Java/OJT (P1)
 
-### Phase 5 — Java integration and OJT (P1)
+- [ ] AI-501 Chốt OpenAPI và mock server/contract fixture cho Spring Boot.
+- [ ] AI-502 Xác thực service, truyền owner và correlation ID.
+- [ ] AI-503 Java adapter submit/status/result; chỉ cấp direct-upload token nếu cần.
+- [ ] AI-504 Import place đã xác nhận vào Java Place Repository bằng local transaction idempotent.
+- [ ] AI-505 Test đầu-cuối hai service và lưu bằng chứng OJT.
 
-- [ ] AI-501 Freeze OpenAPI contract and provide mock server/contract fixtures for Spring Boot.
-- [ ] AI-502 Implement service authentication, owner propagation and correlation IDs.
-- [ ] AI-503 Integrate Java submit/status/result adapter; implement secure direct-upload authorization only if required.
-- [ ] AI-504 Integrate confirmed place import into Java Place Repository using idempotent local transactions.
-- [ ] AI-505 Run end-to-end tests across both services and capture OJT evidence.
+**Gate:** Java submit/lấy analysis và lưu place đã xác nhận mà không đọc trực tiếp AI DB.
 
-**Gate:** Java can submit and retrieve an analysis and save a confirmed place without direct access to AI DB.
+### Phase 6 — Đánh giá/phát hành (P1)
 
-### Phase 6 — Evaluation and release (P1)
+- [ ] AI-601 Đánh giá 50 video có nhãn với tập tuning/holdout riêng.
+- [ ] AI-602 Đo coverage, accuracy, latency, token/API cost, cleanup và peak disk.
+- [ ] AI-603 Tăng cường bảo mật, rate limit/quota, log, backup và xóa.
+- [ ] AI-604 Runbook/triển khai, test phục hồi và báo cáo go/no-go.
 
-- [ ] AI-601 Evaluate 50 labeled videos with ground truth and separate tuning/holdout subsets.
-- [ ] AI-602 Measure coverage, accuracy, latency, token/API cost, cleanup success and peak disk usage.
-- [ ] AI-603 Harden security, rate limits, quotas, logging, backups and deletion workflow.
-- [ ] AI-604 Produce deployment/runbook, recovery test and go/no-go report.
+**Gate:** test bảo mật/cleanup trọng yếu qua, owner chấp nhận số đo chất lượng/chi phí, ghi giới hạn mở.
 
-**Gate:** All critical security and cleanup tests pass; measured quality/cost accepted by owner; unresolved limitations documented.
+## 7. Giới hạn vận hành ban đầu
 
-## 7. Initial operational limits
+Các giá trị dưới là **đề xuất cấu hình**, không phải giới hạn provider đã đo. Phải xác nhận ở Phase 0.
 
-These are proposed configuration defaults, not benchmarked provider limits. Validate them during Phase 0.
+| Cài đặt | Giá trị đầu |
+| --- | --- |
+| Upload | Tối đa 100 MB |
+| Video | Tối đa 180 giây |
+| Container | MP4, MOV, WebM; còn phải validate codec |
+| Job đồng thời | 2 mỗi deployment |
+| Deadline xử lý | Ban đầu 300 giây, chỉnh theo số đo |
+| Retry | Tổng 3 lần mỗi stage đủ điều kiện, trong deadline |
+| Quét file mồ côi | Mỗi 10 phút; xóa workspace không hoạt động trên 60 phút |
+| Lưu upload | Shared volume riêng có quota |
+| Backup media thô | Tắt |
 
-| Setting | Initial value |
-|---|---|
-| Upload size | 100 MB maximum |
-| Video duration | 180 seconds maximum |
-| Containers | MP4, MOV, WebM (subject to codec validation) |
-| Concurrent jobs | 2 per deployment |
-| Processing deadline | 300 seconds initially, tune from measurements |
-| Retry attempts | 3 total per eligible stage, within configured deadline |
-| Orphan sweep | Every 10 minutes; remove inactive workspaces older than 60 minutes |
-| Upload storage | Private quota-limited shared volume |
-| Raw media backups | Disabled |
+Giới hạn byte phải kiểm ở ingress và application khi streaming, không chỉ Content-Length. Chạy FFmpeg với quyền hạn chế, không nội suy shell, giới hạn tài nguyên/thời gian và không cấp network thừa. Dùng TLS, quản lý secret, owner scope, quota provider và log đã che dữ liệu. Lấy xác nhận của user cho việc đưa media lên AI provider.
 
-Use streaming byte limits at ingress and application layers, not just Content-Length. Run FFmpeg with restricted privileges, no shell interpolation, resource/time limits and no unnecessary network access. Use TLS, secret management, owner-scoped authorization, provider quotas and redacted logs. Obtain user confirmation that uploaded media may be processed by the AI provider.
+## 8. Kế hoạch đánh giá
 
-## 8. Evaluation plan
+Dataset đề xuất 50 video: 15 quán cà phê, 10 nhà hàng, 10 điểm tham quan, 5 nhiều place, 5 không place, 5 khó/mơ hồ. Thêm fixture giả cho upload sai/bảo mật. Chỉ dùng media được phép và ID/bằng chứng do người gán nhãn. Ghi model/prompt version, output và chi phí thực. Báo riêng coverage trên toàn input và accuracy có điều kiện.
 
-Suggested 50-video dataset: 15 cafes, 10 restaurants, 10 attractions, 5 multi-place videos, 5 no-place videos and 5 difficult/ambiguous videos. Add separate synthetic invalid-upload and security fixtures. Use permitted media and human-labeled place IDs and evidence. Record model/prompt versions, actual output and costs. Report both all-input coverage and conditional accuracy.
+| Chỉ số | Mục tiêu release đề xuất |
+| --- | --- |
+| Upload hợp lệ tới terminal | >= 95% |
+| Place ID auto-match đúng | >= 90% ứng viên tự match trên holdout |
+| False positive video không place | <= 5%; báo số đếm, tăng mẫu để có độ tin cậy |
+| Extraction recall/auto-match coverage | Đo/báo; chốt mục tiêu sau spike |
+| Cleanup media local | 100% job terminal test trong SLA |
+| Xóa media remote | Xác nhận hoặc ghi pending/failed rõ |
+| Truy cập trái quyền | Không lần nào thành công trong test suite |
+| Latency/chi phí | Báo p50/p95 và chi phí mỗi video; đặt ngân sách sau spike |
+| Semantic search | Đo Recall@5 với query có nhãn; mục tiêu sau baseline |
 
-| Metric | Proposed release target |
-|---|---|
-| Valid uploads reaching terminal state | >= 95% |
-| Correct auto-matched place IDs | >= 90% of auto-matched candidates on holdout |
-| False positive on no-place videos | <= 5% (report raw counts; expand sample for confidence) |
-| Extraction recall / auto-match coverage | Measure and report; agree target after spike |
-| Local media cleanup | 100% of terminal test jobs within configured SLA |
-| Remote media deletion | Confirmed or explicitly tracked as pending/failed |
-| Unauthorized access | Zero successful attempts in test suite |
-| Latency / cost | Report p50/p95 and cost per video; set budget after spike |
-| Semantic search | Measure Recall@5 on labeled queries; target after baseline |
+Các tầng test: unit cho domain/scoring; mock provider contract; integration với PostgreSQL/pgvector thật; E2E bằng video được phép; gây lỗi crash, timeout, AI JSON sai, provider mất và cleanup lỗi. Live paid API test phải opt-in.
 
-Testing layers: unit tests for domain/scoring; mocked provider contract tests; integration tests with real PostgreSQL/pgvector; end-to-end tests with permitted videos; failure injection for crash, timeout, invalid AI JSON, provider outage and cleanup failure. Keep live paid API tests opt-in.
-
-## 9. Repository layout
+## 9. Cấu trúc repository dự kiến
 
 ```text
 ai-server-python/
@@ -274,54 +272,54 @@ ai-server-python/
   README.md
 ```
 
-## 10. OJT Phase 2 alignment (Java scope)
+## 10. Liên kết OJT Giai đoạn 2 (phạm vi Java)
 
-Python tasks alone do not satisfy the Java project requirement. Implement at least five distinct Java tasks in the companion Spring Boot project and obtain mentor confirmation.
+Chỉ task Python không đáp ứng yêu cầu dự án Java. Cần ít nhất năm task Java thuộc kỹ năng khác nhau trong Spring Boot project và xác nhận mentor.
 
-| OJT task | Primary skill | Planned evidence |
-|---|---|---|
-| Java module architecture | Software Design | Diagram, module boundaries, source |
-| AI integration adapter | Software Design Patterns | Adapter interface and implementation |
-| Analysis/place reference schema | Database Design | ERD, migration, entities |
-| Idempotent confirmed-place import | Database Consistency | Transaction and concurrency tests |
-| Secure API/service integration | Spring Security | Configuration, 401/403 tests |
-| Reactive AI client (optional) | Spring WebFlux | Non-blocking WebClient flow, StepVerifier |
-| Cross-cutting timing/audit (optional) | Spring AOP | Aspect and redacted logs |
-| Java automated tests (optional) | Java Testing | JUnit/Testcontainers reports |
+| OJT task | Kỹ năng chính | Bằng chứng dự kiến |
+| --- | --- | --- |
+| Kiến trúc module Java | Thiết kế phần mềm | Sơ đồ, ranh giới module, source |
+| AI integration adapter | Design Pattern | Adapter interface/implementation |
+| Schema analysis/place reference | Thiết kế DB | ERD, migration, entity |
+| Import place idempotent | Nhất quán DB | Transaction/concurrency test |
+| Tích hợp API/service an toàn | Spring Security | Cấu hình và test 401/403 |
+| Reactive AI client tùy chọn | Spring WebFlux | WebClient không blocking, StepVerifier |
+| Timing/audit dùng chung tùy chọn | Spring AOP | Aspect/log đã che dữ liệu |
+| Test Java tùy chọn | Kiểm thử Java | Báo cáo JUnit/Testcontainers |
 
-Record task, skill, implementation, actual outcome, commit/evidence and mentor sign-off. Do not mark planned work as completed.
+Ghi task, kỹ năng, triển khai, kết quả thực, commit/bằng chứng và mentor sign-off. Không đánh dấu công việc mới lập kế hoạch là hoàn tất.
 
-## 11. Risk register
+## 11. Sổ rủi ro
 
-| Risk | Mitigation |
-|---|---|
-| AI misses spoken or visual place names | Representative fixtures, evidence checks, manual review |
-| Wrong Google Maps branch | Candidate ranking, ambiguity handling, human confirmation |
-| Media remains after crash | Durable cleanup records, lease-aware sweep, restart tests |
-| Upload abuse or malicious media | Quotas, sandboxed processing, validation, authentication |
-| Provider cost or quota spikes | Field masks, concurrency limits, usage budgets, bounded retries |
-| Copyright/privacy/provider retention | Authorized uploads, minimal derived storage, deletion, policy review |
-| Vector model changes | Versioned vectors and controlled re-indexing |
-| Cross-service inconsistency | Idempotent import, independent DB ownership, retryable contracts |
+| Rủi ro | Giảm thiểu |
+| --- | --- |
+| AI bỏ sót tên place trong tiếng nói/hình | Fixture đại diện, kiểm tra bằng chứng, review thủ công |
+| Chọn sai chi nhánh Google Maps | Xếp hạng ứng viên, xử lý mơ hồ, user xác nhận |
+| Media còn lại sau crash | Bản ghi cleanup bền, quét theo lease, test restart |
+| Lạm dụng upload/media độc hại | Quota, xử lý cách ly, validation, auth |
+| Chi phí/quota provider tăng | Field mask, giới hạn đồng thời/ngân sách/retry |
+| Bản quyền/quyền riêng tư/retention provider | Upload được phép, lưu tối thiểu, xóa, review policy |
+| Model vector đổi | Vector có version và re-index có kiểm soát |
+| Hai service không nhất quán | Import idempotent, DB sở hữu độc lập, contract retry được |
 
-## 12. Execution rules and definition of done
+## 12. Quy tắc thực hiện và định nghĩa hoàn tất
 
-For each task, the coding agent must read this plan and relevant ADRs, inspect existing code, propose a bounded implementation, implement only the selected task, run relevant tests and report actual results. Never silently change architecture, provider, schema contract or retention policy. Do not commit secrets or real user videos. Update the checklist only after evidence exists.
+Với mỗi task, coding agent đọc kế hoạch/ADR, xem source hiện có, chọn phạm vi nhỏ, chỉ triển khai task đó, chạy test liên quan và báo kết quả thực. Không âm thầm đổi kiến trúc, provider, schema contract hoặc retention. Không commit secret/video user thật. Chỉ đánh checklist khi có bằng chứng.
 
-A task is done when acceptance criteria pass, code is reviewed, tests and documentation are updated, security/cleanup implications are checked, and evidence is recorded. A phase is done only when its gate passes. Record blockers rather than fabricating successful test results.
+Task hoàn tất khi tiêu chí nghiệm thu đạt, mã được review, test/tài liệu cập nhật, tác động bảo mật/cleanup được xem và bằng chứng ghi. Phase chỉ hoàn tất khi gate đạt. Ghi blocker thay vì bịa test thành công.
 
-### Progress log template
+### Mẫu nhật ký tiến độ
 
-| Date | Task | Status | Commit/evidence | Test results | Blockers/next step |
-|---|---|---|---|---|---|
-| YYYY-MM-DD | AI-001 | TODO | — | Not run | — |
+| Ngày | Task | Trạng thái | Commit/bằng chứng | Kết quả test | Blocker/bước tiếp |
+| --- | --- | --- | --- | --- | --- |
+| YYYY-MM-DD | AI-001 | Chưa làm | — | Chưa chạy | — |
 
-## 13. Next actions
+## 13. Bước tiếp theo
 
-1. Approve the proposed stack and upload-first scope.
-2. Execute AI-001 and AI-003 first (local foundation and actual multimodal feasibility spike); do not build the full application before validating video analysis.
-3. Record provider/model choices, pricing, media limits and retention rules as ADRs.
-4. Produce AI_SERVER_SYSTEM_DESIGN.md, AI_SERVER_DATABASE_DESIGN.md, AI_SERVER_API_CONTRACT.md and AI_SERVER_IMPLEMENTATION_TASKS.md as implementation details are confirmed.
-5. Update the parent MASTER_PLAN.md to reference this upload-first service and preserve the Java OJT track.
+1. Xác nhận stack và phạm vi upload-first đề xuất.
+2. Làm AI-001 và spike AI-003 trước; không xây toàn ứng dụng trước khi xác nhận khả thi video.
+3. Ghi model/provider, giá, giới hạn media và retention thành ADR.
+4. Tạo `AI_SERVER_SYSTEM_DESIGN.md`, `AI_SERVER_DATABASE_DESIGN.md`, `AI_SERVER_API_CONTRACT.md` và `AI_SERVER_IMPLEMENTATION_TASKS.md` khi chi tiết được chốt.
+5. Cập nhật `MASTER_PLAN.md` cấp cha để tham chiếu service upload-first và giữ lộ trình OJT Java.
 
-**Open decisions:** exact Gemini and embedding model, upload authorization topology, deployment host, provider data terms, budget and final quality thresholds. No live provider calls, source implementation or benchmarks have been performed for this plan.
+**Quyết định còn mở:** model Gemini/embedding cụ thể, topology cấp quyền upload, host triển khai, điều khoản provider data, ngân sách và ngưỡng chất lượng cuối. Kế hoạch này chưa có provider call, source triển khai hoặc benchmark thật.

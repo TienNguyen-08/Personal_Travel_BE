@@ -1,8 +1,8 @@
 ---
 name: unit-testing
-description: Add focused JUnit tests for Java domain rules, validation, statistics, and schedule calculations without infrastructure.
+description: Thêm JUnit test tập trung cho quy tắc domain, validation, thống kê và tính lịch Java không cần hạ tầng.
 ---
 
-# Unit testing
+# Kiểm thử đơn vị
 
-Test observable domain behavior, not method structure. Cover success, invalid input, and meaningful boundaries for the changed BE task. The master plan especially requires status transitions, trip date rules, empty and multi-day statistics, and half-open schedule intervals `[start,end)` in the trip timezone. Use Mockito only at true external boundaries; avoid mocking value objects or duplicating implementation branches in assertions. Run the specific test and report the command and outcome. Coverage is a diagnostic, not acceptance by itself.
+Dùng JUnit 5 và assertion rõ ràng cho hành vi domain thuần. Ưu tiên biên: ngày không hợp lệ, transition bị cấm, trip rỗng/nhiều ngày, lịch chồng/tiếp giáp, duration sai và timezone. Dùng Mockito chỉ khi thật sự có cộng tác viên cần thay thế; không mock chính quy tắc cần test. Giữ fixture ngắn, xác định được và không dùng dữ liệu người dùng thật. Chạy test tập trung cùng quality gate, ghi lệnh/kết quả thực tế trong file review task.

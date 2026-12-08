@@ -1,8 +1,8 @@
 ---
 name: requirement-analysis
-description: Turn a Java backend BE task or product request into testable behavior and acceptance criteria before implementation.
+description: Chuyển BE task hoặc yêu cầu sản phẩm thành hành vi và tiêu chí nghiệm thu có thể kiểm thử trước khi triển khai.
 ---
 
-# Requirement analysis
+# Phân tích yêu cầu
 
-Read the relevant section of `docs/BE_JAVA_MASTER_PLAN.md` and task dependency order. Identify the user action, API or data contract, permission and owner scope, validation failures, concurrency behavior, and observable acceptance checks. Distinguish MVP requirements from optional enhancements and deferred AI work. Resolve ambiguities with the current plan and ADRs; record only decisions that materially change behavior. Produce a concise task brief with examples of success and failure. Do not mark a BE task complete from analysis alone.
+Đọc phần liên quan trong `docs/BE_JAVA_MASTER_PLAN.md` và thứ tự phụ thuộc. Xác định thao tác người dùng, hợp đồng API/dữ liệu, quyền và owner scope, lỗi validation, hành vi đồng thời, phép kiểm tra nghiệm thu quan sát được. Phân biệt yêu cầu MVP với phần mở rộng tùy chọn và AI hoãn lại. Giải quyết điểm mơ hồ bằng kế hoạch/ADR hiện có; chỉ ghi quyết định thực sự đổi hành vi. Tạo mô tả task ngắn với ví dụ thành công/thất bại. Chỉ phân tích chưa đủ để đánh dấu BE task hoàn tất.

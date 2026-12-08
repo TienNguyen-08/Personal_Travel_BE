@@ -1,8 +1,8 @@
 ---
 name: integration-testing
-description: Verify Java backend database, HTTP, security, and concurrency contracts with real infrastructure boundaries.
+description: Kiểm chứng hợp đồng DB, HTTP, bảo mật và đồng thời của Java backend qua ranh giới hạ tầng thực.
 ---
 
-# Integration testing
+# Kiểm thử tích hợp
 
-Choose the smallest test slice that exercises the real boundary. Use Testcontainers PostgreSQL/PostGIS for migrations, spatial SQL, constraints, and transaction behavior. Test Spring MVC/security for 401, owner isolation, CSRF/session behavior, validation, and Problem Details. Use independent transactions to test stale revision and rollback; do not rely on a single test transaction for concurrency. Check query counts when a task changes itinerary loading. Keep credentials and fixtures synthetic. Run the applicable suite and retain actual failure output for task evidence.
+Chọn lát cắt test nhỏ nhất chạm ranh giới thật. Dùng Testcontainers PostgreSQL/PostGIS cho migration, SQL không gian, constraint và giao dịch. Dùng Spring MVC/security test cho 401, cách ly owner, CSRF/session, validation và Problem Details. Test revision cũ/rollback bằng các giao dịch độc lập; một transaction test duy nhất không đủ cho đồng thời. Kiểm tra số truy vấn khi thay đổi cách tải itinerary. Dùng credential và fixture giả. Chạy suite phù hợp, giữ kết quả lỗi thực tế trong bằng chứng và file review task.

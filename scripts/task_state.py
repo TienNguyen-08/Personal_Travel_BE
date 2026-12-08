@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from task_review import validate_review
+
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "BE_JAVA_MASTER_PLAN.md"
 STATE = ROOT / ".agent-state" / "tasks.json"
@@ -97,6 +99,9 @@ def main():
     elif args.command == "done":
         if not args.result.strip() or any(not test.strip() for test in args.test):
             raise ValueError("Test commands and result cannot be empty")
+        review_errors = validate_review(ROOT, args.task_id)
+        if review_errors:
+            raise ValueError("; ".join(review_errors))
         evidence = (ROOT / args.evidence).resolve()
         if not evidence.is_relative_to(ROOT) or not evidence.is_file():
             raise ValueError("Evidence must be an existing file within this repository")

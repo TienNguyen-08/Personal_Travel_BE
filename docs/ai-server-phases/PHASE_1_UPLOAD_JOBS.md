@@ -1,37 +1,37 @@
-# Phase 1 — Upload and job lifecycle (P0)
+# Phase 1 — Upload và vòng đời job (P0)
 
-**Goal:** Safely accept user media and run durable jobs through restart and failure. **Entry:** Phase 0 gate and schema baseline. **Exit:** upload-to-worker flow survives restart; no cross-owner access; temporary media is removed within the configured SLA. All items remain TODO.
+**Mục tiêu:** Nhận media an toàn và chạy job bền qua restart/lỗi. **Đầu vào:** gate Phase 0 và baseline schema. **Đầu ra:** upload → worker sống qua restart, không truy cập chéo owner, media tạm được xóa trong SLA. Mọi mục vẫn chưa thực hiện.
 
-## AI-101 — Streaming upload
+## AI-101 — Upload streaming
 
-- **Depends on:** AI-002/005. **Deliver:** `POST /api/v1/analyses` with multipart upload, optional reference-only `source_url`, idempotency key and 202 job response.
-- **Steps:** enforce byte limit while streaming and at ingress, never trust Content-Length; write to private generated path with atomic staging, compute SHA-256, validate URL shape without fetching it, authenticate/authorize owner and obtain AI-processing consent. Commit job only after durable staging; remove partial files on failure.
-- **Accept:** 100 MB proposed limit is configurable; oversized/partial upload leaves no accepted job or orphan; same owner/key/input returns same job, changed input conflicts; another owner cannot infer content. **Tests:** streaming boundary, URL, idempotency and auth cases.
+- **Phụ thuộc:** AI-002/005. **Đầu ra:** `POST /api/v1/analyses` nhận multipart, `source_url` chỉ để tham chiếu, idempotency key, response 202 kèm job.
+- **Bước làm:** giới hạn byte khi stream và tại ingress, không tin riêng Content-Length; ghi vào path riêng sinh tự động theo cách atomic, tính SHA-256, chỉ kiểm tra hình dạng URL chứ không fetch; xác thực/kiểm tra owner và lấy đồng ý xử lý AI. Chỉ commit job sau khi staging bền; lỗi phải dọn file dở.
+- **Nghiệm thu:** mức 100 MB đề xuất cấu hình được; upload quá lớn/dở không để job nhận hoặc file mồ côi; cùng owner/key/input trả cùng job, input khác conflict; owner khác không suy ra nội dung. **Test:** biên streaming, URL, idempotency, auth.
 
-## AI-102 — Media validation
+## AI-102 — Kiểm tra media
 
-- **Depends on:** AI-101. **Deliver:** signature/container and ffprobe validator with typed failure codes.
-- **Steps:** inspect magic bytes rather than extension; run ffprobe without shell interpolation, with CPU/time/memory/network restrictions; allow only configured MP4/MOV/WebM and codecs; enforce proposed 180-second limit; record safe metadata. Reject corrupt, encrypted or unsupported media without invoking Gemini.
-- **Accept:** invalid input gets stable 4xx/error code and cleanup; malicious filename never reaches a command; no duration/codec bypass. **Tests:** valid fixture matrix and malformed/truncated/renamed cases.
+- **Phụ thuộc:** AI-101. **Đầu ra:** validator signature/container/ffprobe với mã lỗi có kiểu.
+- **Bước làm:** kiểm tra magic bytes, không tin extension; chạy ffprobe không nội suy shell, giới hạn CPU/thời gian/bộ nhớ/network; chỉ cho MP4/MOV/WebM và codec cấu hình; áp giới hạn 180 giây đề xuất; lưu metadata an toàn. Từ chối media hỏng, mã hóa hoặc không hỗ trợ trước Gemini.
+- **Nghiệm thu:** input sai nhận 4xx/mã lỗi ổn định và được cleanup; tên file độc hại không thành lệnh; không lách duration/codec. **Test:** ma trận fixture hợp lệ và file hỏng/cắt cụt/đổi tên.
 
-## AI-103 — Durable state machine and worker
+## AI-103 — State machine bền và worker
 
-- **Depends on:** AI-005/101. **Deliver:** QUEUED-to-terminal state transitions, polling endpoint, PostgreSQL claim/lease/heartbeat, bounded stage retry and restart recovery.
-- **Steps:** define transition table and separate stage, attempt, lease, error and cleanup fields; claim atomically, fence writes by lease token/generation, heartbeat while active; recover expired leases and schedule exponential backoff only for transient errors; make result commits idempotent.
-- **Accept:** two workers cannot commit the same lease; stale worker cannot overwrite a newer result; restart resumes or fails safely; polling is owner-scoped and never leaks local paths. **Tests:** concurrent claims, expired lease, stale writes, retries and DB restart.
+- **Phụ thuộc:** AI-005/101. **Đầu ra:** transition QUEUED → terminal, polling, claim/lease/heartbeat PostgreSQL, retry theo stage có giới hạn, phục hồi restart.
+- **Bước làm:** lập transition table; tách stage, số lần thử, lease, lỗi và cleanup; claim nguyên tử, chặn ghi worker cũ bằng lease token/generation, heartbeat khi chạy; khôi phục lease hết hạn, exponential backoff chỉ cho lỗi tạm; commit kết quả idempotent.
+- **Nghiệm thu:** hai worker không thể cùng commit một lease; worker cũ không ghi đè; restart tiếp tục hoặc fail an toàn; polling theo owner và không lộ path. **Test:** claim đồng thời, lease hết hạn, stale write, retry, DB restart.
 
-## AI-104 — Cleanup and cancellation
+## AI-104 — Cleanup và hủy
 
-- **Depends on:** AI-103. **Deliver:** local workspace cleanup, lease-aware orphan sweep, remote cleanup task states and `DELETE /api/v1/analyses/{id}` cancellation/deletion path.
-- **Steps:** record cleanup intent transactionally; delete local media after media-dependent stage or terminal outcome; retry failed deletion; sweep only when no valid lease exists; track remote delete attempt/confirmation separately; cancel cooperatively and prevent late worker commits.
-- **Accept:** success, failure, cancellation and crash recovery all remove local media within configured SLA; remote status is honest; deletion is owner-scoped. **Tests:** cleanup failure injection, lease race and orphan sweep.
+- **Phụ thuộc:** AI-103. **Đầu ra:** dọn workspace, quét file mồ côi có xét lease, trạng thái cleanup remote và `DELETE /api/v1/analyses/{id}`.
+- **Bước làm:** ghi ý định cleanup trong transaction; xóa media local sau stage cần media hoặc terminal; retry xóa lỗi; chỉ quét khi không có lease hợp lệ; theo dõi riêng yêu cầu/xác nhận xóa remote; hủy hợp tác và chặn commit muộn.
+- **Nghiệm thu:** thành công, thất bại, hủy, crash đều dọn media local trong SLA; remote status trung thực; xóa theo owner. **Test:** gây lỗi cleanup, race lease, orphan sweep.
 
-## AI-105 — Lifecycle fault matrix
+## AI-105 — Ma trận lỗi vòng đời
 
-- **Depends on:** AI-101–104. **Deliver:** integration/failure-injection suite and operational evidence.
-- **Steps:** exercise invalid media, size boundary, disk full, interrupted upload, duplicate submission, process kill, expired lease, transient provider error, cancellation and two-owner access; assert DB state and disk contents after each run.
-- **Accept:** every valid accepted job reaches a recoverable or terminal state; no unauthorized access; no abandoned media beyond SLA. **Evidence:** test matrix with pass/fail, timings, logs and remaining defects.
+- **Phụ thuộc:** AI-101–104. **Đầu ra:** suite tích hợp/gây lỗi và bằng chứng vận hành.
+- **Bước làm:** thử media sai, biên kích thước, đầy đĩa, upload gián đoạn, submit trùng, kill process, lease hết hạn, provider lỗi tạm, hủy và hai owner; kiểm tra DB/file sau mỗi lần.
+- **Nghiệm thu:** mọi job hợp lệ đã nhận tới trạng thái phục hồi được hoặc terminal; không truy cập trái phép; không media mồ côi quá SLA. **Bằng chứng:** ma trận pass/fail, thời gian, log và lỗi còn lại.
 
-## Phase gate
+## Gate của phase
 
-Demonstrate upload, poll, worker claim, restart, cancel and cleanup with actual file-system and database inspection. Keep initial limits configurable until measured.
+Chứng minh upload, poll, claim, restart, hủy và cleanup bằng kiểm tra filesystem/DB thật. Giữ giới hạn đầu có thể cấu hình đến khi đo được.

@@ -1,8 +1,8 @@
 ---
 name: system-design
-description: Design or revise Java backend module boundaries, API contracts, transactions, and concurrency behavior for a BE task.
+description: Thiết kế ranh giới module, hợp đồng API, giao dịch và hành vi đồng thời của Java backend cho BE task.
 ---
 
-# System design
+# Thiết kế hệ thống
 
-Use the package-by-feature modular monolith in `docs/BE_JAVA_MASTER_PLAN.md` as the baseline. Map the request to modules, their owned entities/repositories, and application interfaces for cross-module calls. Put transaction boundaries in application services and DTO mapping at API boundaries. For itinerary writes, describe the shared trip revision protocol, locking, rollback, and 409 response. For a new architectural choice, write an ADR with decision, alternatives considered, consequences, and verification; keep speculative abstractions out. Validate the design against the task's phase gate before implementation.
+Dùng modular monolith chia theo tính năng trong `docs/BE_JAVA_MASTER_PLAN.md`. Ánh xạ yêu cầu tới module, entity/repository do module sở hữu và application interface cho lời gọi liên module. Application service đặt ranh giới giao dịch; DTO mapping nằm ở ranh giới API. Với ghi itinerary, mô tả giao thức revision chung, khóa, rollback và response 409. Quyết định kiến trúc mới cần ADR nêu quyết định, phương án cân nhắc, hệ quả và cách kiểm chứng; không thêm abstraction suy đoán. Đối chiếu thiết kế với gate task và ghi luồng kiến trúc sau task trong file review.

@@ -1,17 +1,17 @@
-# Local backend runbook
+# Runbook Java backend tại máy local
 
-This runbook covers the service that exists after BE-005: Spring Boot health, PostgreSQL 16/PostGIS, Flyway V1, and Hibernate validation. Auth, place, and trip endpoints are planned work.
+Runbook mô tả service sau BE-005: Spring Boot health, PostgreSQL 16/PostGIS, Flyway V1 và Hibernate validation. Auth, place và trip endpoint vẫn là công việc dự kiến.
 
-## Prerequisites
+## Điều kiện cần
 
-- JDK 21 available to Gradle (`java -version` or `JAVA_HOME`).
-- Docker daemon running and Docker Compose available. On Apple Silicon, the pinned PostGIS image uses amd64 emulation.
-- Python 3 for the repository setup check; `openssl` for a local random database password.
-- Free host ports 8080 and 5432, or set `DB_PORT` in the ignored `.env` to another free port.
+- JDK 21 có sẵn cho Gradle (`java -version` hoặc `JAVA_HOME`).
+- Docker daemon và Docker Compose đang chạy. Trên Apple Silicon, image PostGIS cố định chạy bằng emulation amd64.
+- Python 3 cho kiểm tra cấu hình repository; `openssl` để tạo mật khẩu DB local ngẫu nhiên.
+- Cổng host 8080 và 5432 còn trống; có thể đặt `DB_PORT` khác trong `.env` được Git bỏ qua.
 
-## Start from a checkout
+## Khởi động từ checkout
 
-From the repository root:
+Từ root repository:
 
 ```sh
 cd backend-java
@@ -25,20 +25,20 @@ set +a
 ./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-The shell export makes the same `DB_*` values available to Spring Boot; Compose reads `.env` itself. Leave the Gradle process running and, in another shell, run `curl -f http://localhost:8080/actuator/health`. A healthy response confirms startup. Flyway applies V1 on a new database and Hibernate validates the schema. The `.env` file is ignored by Git and contains a generated local secret. Do not paste it into issue reports.
+Shell export đưa cùng giá trị `DB_*` cho Spring Boot; Compose tự đọc `.env`. Giữ tiến trình Gradle chạy; ở shell khác, chạy `curl -f http://localhost:8080/actuator/health`. Response healthy xác nhận ứng dụng đã khởi động. Flyway áp dụng V1 trên DB mới, Hibernate validate schema. Git bỏ qua `.env` chứa secret local đã sinh; không dán nội dung file vào issue.
 
-## Verify and stop
+## Kiểm chứng và dừng
 
-From the repository root, with Docker running:
+Từ root repository, khi Docker đang chạy:
 
 ```sh
 bash scripts/quality_gate.sh
 ```
 
-This checks repository metadata and runs `./gradlew clean check`, including the Testcontainers PostGIS test and JaCoCo report. To test a **fresh disposable** Compose database independently, run `bash backend-java/scripts/check_fresh_db.sh`; it creates and removes its own container and volume.
+Lệnh kiểm tra cấu hình agent, file review BE task đã hoàn tất, test review gate và `./gradlew clean check`, gồm Testcontainers PostGIS và JaCoCo. Để kiểm tra DB Compose **mới, dùng một lần**, chạy `bash backend-java/scripts/check_fresh_db.sh`; script tự tạo và xóa container/volume của nó.
 
-Stop `bootRun` with Ctrl-C. From `backend-java`, run `docker compose down` to stop the local database while retaining its named volume. `docker compose down -v` deletes that local database volume; use it only when resetting disposable local data. If a local database was initialized with a different password, reuse its original `.env` or deliberately reset its volume.
+Dừng `bootRun` bằng Ctrl-C. Trong `backend-java/`, `docker compose down` dừng DB local nhưng giữ named volume. `docker compose down -v` xóa volume DB local; chỉ dùng khi chủ động reset dữ liệu thử nghiệm. Nếu DB local được khởi tạo với mật khẩu khác, dùng lại `.env` cũ hoặc chủ động reset volume.
 
-## Current boundaries and troubleshooting
+## Ranh giới hiện tại và xử lý lỗi
 
-The `test` profile excludes database autoconfiguration for a Docker-independent context test. The `local` profile requires `DB_NAME`, `DB_USER`, and `DB_PASSWORD`; `DB_HOST` defaults to `localhost`, and `DB_PORT` defaults to 5432. Do not run the service without the `local` profile expecting a database-backed API. A failed Compose health check usually means Docker is unavailable, the port is occupied, or `.env` is missing a required value. A failed local app connection usually means the shell has not exported the `.env` values or the database volume has credentials from an older `.env`.
+Profile `test` tắt DB autoconfiguration cho context test không cần Docker. Profile `local` cần `DB_NAME`, `DB_USER`, `DB_PASSWORD`; `DB_HOST` mặc định `localhost` và `DB_PORT` mặc định 5432. Không kỳ vọng API cần DB hoạt động khi chạy thiếu profile `local`. Compose healthcheck thất bại thường do Docker chưa chạy, cổng bị chiếm hoặc `.env` thiếu giá trị. Ứng dụng không kết nối được DB thường do shell chưa export `.env` hoặc volume DB giữ credential từ `.env` cũ.

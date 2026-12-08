@@ -1,10 +1,10 @@
 # Personal Travel Planner — Java backend
 
-The Spring Boot service is in [backend-java](backend-java). [BE_JAVA_MASTER_PLAN.md](docs/BE_JAVA_MASTER_PLAN.md) defines the remaining work, and [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) summarizes the architecture and next task. The [architecture and planned ERD](backend-java/docs/architecture.md) record module ownership.
+Mã nguồn Spring Boot nằm trong [backend-java](backend-java). [Kế hoạch Java](docs/BE_JAVA_MASTER_PLAN.md) xác định các task còn lại; [bối cảnh dự án](docs/PROJECT_CONTEXT.md) tóm tắt trạng thái. [Kiến trúc và ERD dự kiến](backend-java/docs/architecture.md) ghi ranh giới module và quyền sở hữu dữ liệu.
 
-## Run the backend
+## Chạy backend tại máy local
 
-Follow the [local runbook](backend-java/docs/local-runbook.md) for prerequisites, verification, stopping, and troubleshooting. PostgreSQL 16/PostGIS run in Docker, and the application runs on the host. The checked-in Gradle Wrapper downloads Gradle 8.14.6 on first use.
+Xem [runbook local](backend-java/docs/local-runbook.md) để biết điều kiện cài đặt, kiểm chứng, dừng và xử lý lỗi. PostgreSQL 16/PostGIS chạy trong Docker; ứng dụng chạy trên máy host. Gradle Wrapper sẽ tải Gradle 8.14.6 khi dùng lần đầu.
 
 ```sh
 cd backend-java
@@ -17,11 +17,11 @@ set -a; . ./.env; set +a
 ./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-The health check is at `http://localhost:8080/actuator/health`. The `local` profile reads `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optional `DB_HOST`/`DB_PORT`. The `.env` file is ignored by Git. Docker Compose reads it automatically; the shell export above makes the same values available to Spring Boot. Flyway runs on startup, and Hibernate uses `ddl-auto=validate`. Stop the database with `docker compose down` (this retains the named data volume).
+Kiểm tra `http://localhost:8080/actuator/health`. Profile `local` đọc `DB_NAME`, `DB_USER`, `DB_PASSWORD` và `DB_HOST`/`DB_PORT` tùy chọn. Git bỏ qua `.env`. Docker Compose tự đọc file này; lệnh export ở trên đưa cùng giá trị vào Spring Boot. Khi khởi động, Flyway chạy migration và Hibernate dùng `ddl-auto=validate`. `docker compose down` dừng DB nhưng giữ volume.
 
-Verify BE-002 against a new, disposable database and volume with `bash scripts/check_fresh_db.sh` from `backend-java/`. The script starts Compose on a random local port, checks migration version 1, PostGIS, and JPA validation, then removes its database. This requires a running Docker daemon and JDK 21. The normal `./gradlew clean check` also requires Docker: its Testcontainers test starts a disposable PostGIS database, applies Flyway, validates Hibernate, and runs spatial queries. JaCoCo HTML and XML reports are written under `backend-java/build/reports/jacoco/test/`.
+Từ `backend-java/`, chạy `bash scripts/check_fresh_db.sh` để kiểm tra BE-002 trên DB và volume dùng một lần. Script kiểm tra Flyway V1, PostGIS và JPA rồi dọn DB. Cần Docker và JDK 21. `./gradlew clean check` cũng cần Docker vì Testcontainers khởi tạo PostGIS dùng một lần, chạy migration, kiểm tra Hibernate và truy vấn không gian. Báo cáo JaCoCo HTML/XML nằm trong `backend-java/build/reports/jacoco/test/`.
 
-## Commands
+## Lệnh làm việc
 
 ```sh
 codex -C .
@@ -29,6 +29,6 @@ python3 scripts/task_state.py list
 bash scripts/quality_gate.sh
 ```
 
-In VS Code, run **Tasks: Run Task** and select a `Codex:` or `Quality gate` task from [.vscode/tasks.json](.vscode/tasks.json). The Codex CLI is already available in the current environment; install or add it to `PATH` on any other machine before using those tasks. The VS Code `code` shell command is optional.
+Trong VS Code, dùng **Tasks: Run Task** rồi chọn task `Codex:` hoặc `Quality gate` trong [.vscode/tasks.json](.vscode/tasks.json). CLI Codex có sẵn ở môi trường hiện tại; ở máy khác cần cài hoặc thêm vào `PATH`. Lệnh shell `code` của VS Code là tùy chọn.
 
-The repository skills are in [.agents/skills](.agents/skills). [AGENT_WORKFLOWS.md](docs/AGENT_WORKFLOWS.md) explains task state, worktrees, quality gates, and CI. The GitHub Actions workflow runs on pushes and pull requests once changes are pushed to GitHub. It uses JDK 21, runs `bash scripts/quality_gate.sh`, and uploads test and coverage reports. A local pass does not establish a hosted CI result.
+Các skill của repository nằm trong [.agents/skills](.agents/skills). [Quy trình agent](docs/AGENT_WORKFLOWS.md) giải thích trạng thái task, worktree, quality gate và CI. Mỗi BE task có [file review riêng](backend-java/docs/reviews/TEMPLATE.md) ghi thay đổi, luồng kiến trúc và kết quả test. GitHub Actions chạy khi có push hoặc pull request lên GitHub, dùng JDK 21, chạy `bash scripts/quality_gate.sh` và tải artifact test/coverage. Kết quả chạy local không chứng minh CI hosted đã qua.

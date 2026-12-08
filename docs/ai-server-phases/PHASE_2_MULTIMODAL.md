@@ -1,37 +1,37 @@
-# Phase 2 — Multimodal intelligence (P0)
+# Phase 2 — Trích xuất đa phương thức (P0)
 
-**Goal:** Produce trustworthy versioned extraction with evidence, then release media. **Entry:** Phase 1 gate and Gemini ADR. **Exit:** representative fixtures produce validated summaries/places and negative fixtures do not invent locations; cleanup is verified. All items remain TODO.
+**Mục tiêu:** Tạo kết quả trích xuất có version/bằng chứng đáng tin rồi giải phóng media. **Đầu vào:** gate Phase 1 và ADR Gemini. **Đầu ra:** fixture đại diện cho summary/place đã validate, fixture âm không bịa địa điểm, cleanup được kiểm chứng. Mọi mục vẫn chưa thực hiện.
 
-## AI-201 — Analyzer adapter and schemas
+## AI-201 — Analyzer adapter và schema
 
-- **Depends on:** AI-003/103. **Deliver:** `VideoAnalyzer` port, Gemini adapter, versioned Pydantic input/output schemas and prompt/model registry.
-- **Steps:** bind configured model and prompt versions to each job; request provider structured output; map transport/schema errors to stable internal codes; isolate provider payloads from domain DTOs; redact logs. Make provider adapter replaceable without coupling domain objects to SDK types.
-- **Accept:** valid JSON maps deterministically; malformed/missing fields fail validation; every result records model, prompt and schema version. **Tests:** mocked provider contract and schema round trips.
+- **Phụ thuộc:** AI-003/103. **Đầu ra:** port `VideoAnalyzer`, Gemini adapter, Pydantic input/output schema có version và registry prompt/model.
+- **Bước làm:** gắn version model/prompt vào job; yêu cầu provider trả cấu trúc; map lỗi transport/schema thành mã nội bộ ổn định; tách payload provider khỏi domain DTO; che log. Adapter phải thay được mà domain không phụ thuộc SDK.
+- **Nghiệm thu:** JSON hợp lệ map xác định; thiếu/sai field fail validation; mọi kết quả ghi model, prompt và schema version. **Test:** mock provider contract, round trip schema.
 
-## AI-202 — Extraction behavior
+## AI-202 — Hành vi trích xuất
 
-- **Depends on:** AI-201. **Deliver:** topic, short summary, language, tags, mentioned places, travel tips, prices and timestamped evidence.
-- **Steps:** specify allowed taxonomy, concise evidence shape and distinction between observed facts and creator opinions; extract speech/visual/caption cues; require evidence for price plus currency; permit zero places and null unknowns; return warnings for unsupported fields.
-- **Accept:** Vietnamese and English examples produce readable summaries; each place/tip/price claim points to available evidence; no invented rating or missing place. **Tests:** labeled positive and no-place clips.
+- **Phụ thuộc:** AI-201. **Đầu ra:** chủ đề, summary ngắn, ngôn ngữ, tag, place được nhắc, mẹo du lịch, giá và bằng chứng có timestamp.
+- **Bước làm:** định nghĩa taxonomy, cấu trúc bằng chứng ngắn và phân biệt quan sát với ý kiến người tạo; lấy dấu hiệu từ tiếng nói/hình/caption; giá phải có bằng chứng và currency; cho phép không có place và unknown = null; cảnh báo field không hỗ trợ.
+- **Nghiệm thu:** ví dụ Việt/Anh cho summary đọc được; mỗi khẳng định place/tip/price dẫn tới bằng chứng có sẵn; không bịa rating/place. **Test:** clip dương và không có place đã gán nhãn.
 
-## AI-203 — Untrusted output validation
+## AI-203 — Validate output không đáng tin
 
-- **Depends on:** AI-202/102. **Deliver:** validation and normalization before any persistence or tool use.
-- **Steps:** bound text/list lengths and enum values, validate timestamps within probed duration, normalize empty to null, deduplicate repeated place mentions without losing evidence; ignore instructions embedded in video text or provider output; never use model text as a tool command or URL.
-- **Accept:** invalid timestamps and malicious instructions are rejected or downgraded with warnings; multiple places and no-place cases remain valid. **Tests:** adversarial JSON, prompt-injection and edge-case fixtures.
+- **Phụ thuộc:** AI-202/102. **Đầu ra:** validation/normalization trước khi lưu hoặc dùng tool.
+- **Bước làm:** giới hạn độ dài text/list và enum, kiểm tra timestamp trong duration, chuẩn hóa rỗng thành null, khử nhắc place trùng mà giữ bằng chứng; bỏ qua lệnh chèn trong video hoặc output provider; không dùng model text làm lệnh tool/URL.
+- **Nghiệm thu:** timestamp sai và lệnh độc hại bị từ chối hoặc giảm cấp kèm cảnh báo; nhiều place/không place vẫn hợp lệ. **Test:** JSON đối kháng, prompt injection, fixture biên.
 
-## AI-204 — Timeout, checkpoint and remote deletion
+## AI-204 — Timeout, checkpoint và xóa remote
 
-- **Depends on:** AI-201–203/104. **Deliver:** deadline-aware retries, usage metrics, durable validated checkpoint and cleanup integration.
-- **Steps:** classify retryable provider failures, cap attempts/deadline, record tokens/latency/cost estimate; atomically checkpoint validated extraction before local media deletion; enqueue remote deletion and track actual acknowledgement; resume Places/embedding work from checkpoint without media.
-- **Accept:** enrichment retries do not reopen video; crash between checkpoint and cleanup recovers; remote deletion is confirmed or visibly pending/failed. **Tests:** timeout, invalid JSON, crash points and delete failure.
+- **Phụ thuộc:** AI-201–203/104. **Đầu ra:** retry theo deadline, usage metric, checkpoint đã validate bền và cleanup tích hợp.
+- **Bước làm:** phân loại lỗi provider retry được, giới hạn số lần/deadline, ghi token/latency/ước chi phí; checkpoint trích xuất đã validate theo cách atomic trước khi xóa media local; đưa xóa remote vào hàng đợi và theo dõi xác nhận thật; tiếp tục Places/embedding từ checkpoint không cần video.
+- **Nghiệm thu:** retry enrich không mở lại video; crash giữa checkpoint/cleanup phục hồi được; xóa remote được xác nhận hoặc hiển thị pending/failed. **Test:** timeout, JSON sai, crash point, xóa lỗi.
 
-## AI-205 — Labeled evaluation fixtures
+## AI-205 — Fixture đánh giá có nhãn
 
-- **Depends on:** AI-202/203. **Deliver:** permitted fixture manifest and human labels with expected claims/evidence.
-- **Steps:** include Vietnamese speech, English speech, on-screen signs, silent clips, multi-place clips, ambiguous names, no-place clips and misleading instructions; annotate timestamps, place names, language and known uncertainty; store only licensed/permitted samples and document rights.
-- **Accept:** fixtures are reproducible without real user media in Git; evaluation script reports omissions and false positives per case. **Evidence:** manifest, labels and baseline report.
+- **Phụ thuộc:** AI-202/203. **Đầu ra:** manifest fixture được phép và nhãn người đánh giá cho khẳng định/bằng chứng mong đợi.
+- **Bước làm:** gồm tiếng Việt/Anh, biển hiệu trong hình, clip im lặng/nhiều place, tên mơ hồ, không place và lệnh gây hiểu sai; gán timestamp, tên, ngôn ngữ, độ không chắc; chỉ lưu media có quyền và ghi nguồn quyền.
+- **Nghiệm thu:** fixture tái lập được mà không commit video user thật; script đánh giá báo bỏ sót/false positive từng ca. **Bằng chứng:** manifest, nhãn và baseline report.
 
-## Phase gate
+## Gate của phase
 
-Review actual output against labels; inspect checkpoint and local/remote cleanup records. Record model/prompt versions and known failures before moving to automated place resolution.
+So kết quả thật với nhãn; xem checkpoint và bản ghi cleanup local/remote. Ghi version model/prompt và lỗi đã biết trước khi tự động đối soát place.

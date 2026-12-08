@@ -1,28 +1,29 @@
-# Repository instructions
+# Hướng dẫn làm việc trong repository
 
-## Project scope
+## Phạm vi dự án
 
-This repository currently contains plans, not an implemented service. The active implementation target is the standalone Java backend described in [docs/BE_JAVA_MASTER_PLAN.md](docs/BE_JAVA_MASTER_PLAN.md). Use [docs/BE_JAVA_IMPLEMENTATION_TASKS.md](docs/BE_JAVA_IMPLEMENTATION_TASKS.md) for dependency order and [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) for the concise project map. The AI server plans are future, separate work; do not introduce AI dependencies into the Java MVP.
+Repository hiện có kế hoạch và skeleton Java backend; các tính năng nghiệp vụ chưa được triển khai. Mục tiêu đang thực hiện là Java backend độc lập trong [kế hoạch tổng thể](docs/BE_JAVA_MASTER_PLAN.md). Theo [thứ tự phụ thuộc](docs/BE_JAVA_IMPLEMENTATION_TASKS.md) và [bản đồ dự án](docs/PROJECT_CONTEXT.md). Kế hoạch AI server là công việc tương lai, tách biệt; không đưa phụ thuộc AI vào Java MVP.
 
-## Before changing a BE task
+## Trước khi thay đổi một BE task
 
-1. Read the task and its phase gate in the master plan, plus relevant ADRs when they exist.
-2. Check task state with `python3 scripts/task_state.py show BE-NNN` and identify affected files, ownership rules, and acceptance tests.
-3. Keep one BE task per change unless a dependency forces a small shared change. Record any decision that changes the baseline in an ADR.
-4. Use the relevant repository skill under `.agents/skills/` when the task matches it.
+1. Đọc task, gate của phase trong kế hoạch tổng thể và ADR liên quan.
+2. Chạy `python3 scripts/task_state.py show BE-NNN`; xác định file ảnh hưởng, quy tắc sở hữu dữ liệu và kiểm thử nghiệm thu.
+3. Mỗi thay đổi tập trung vào một BE task, trừ phần dùng chung nhỏ bắt buộc bởi phụ thuộc. Quyết định làm thay đổi baseline phải có ADR.
+4. Dùng skill phù hợp trong `.agents/skills/`.
+5. Tạo `backend-java/docs/reviews/BE-NNN.md` theo [mẫu review](backend-java/docs/reviews/TEMPLATE.md), ghi thay đổi thực tế, luồng kiến trúc sau task, lệnh/kết quả kiểm thử và rủi ro. Phải có file này trước khi đánh dấu task hoàn tất.
 
-## Implementation rules
+## Quy tắc triển khai
 
-- Java MVP: Java 21, Spring Boot 3.x, Gradle Wrapper, PostgreSQL 16/PostGIS, Flyway, package-by-feature modular monolith. Choose and record exact compatible versions during BE-001.
-- Module repositories and entities remain private to their module. Cross-module calls use application interfaces. Controllers exchange DTOs. Application services own transactions.
-- Every resource query is owner-scoped. All itinerary writes use one revision protocol. Preserve manual place creation without external APIs.
-- Do not add a default password, committed secrets, speculative AI endpoints, Redis, Kafka, or a vector database to the Java MVP.
-- Do not claim a BE task, OJT skill, benchmark, test, commit, or mentor approval without actual evidence.
+- Java MVP dùng Java 21, Spring Boot 3.x, Gradle Wrapper, PostgreSQL 16/PostGIS, Flyway và modular monolith chia theo tính năng. Phiên bản tương thích cụ thể được ghi trong BE-001.
+- Entity và repository của module chỉ thuộc module đó. Gọi liên module qua interface ở tầng application. Controller trao đổi DTO; application service quản lý giao dịch.
+- Mọi truy vấn tài nguyên phải giới hạn theo owner. Mọi ghi itinerary dùng chung một giao thức revision. Luôn hỗ trợ tạo place thủ công, không phụ thuộc API bên ngoài.
+- Không thêm mật khẩu mặc định, secret được commit, endpoint AI suy đoán trước, Redis, Kafka hoặc vector database vào Java MVP.
+- Không tuyên bố BE task, kỹ năng OJT, benchmark, test, commit hoặc phê duyệt mentor khi thiếu bằng chứng thực tế.
 
-## Verification and state
+## Kiểm chứng và trạng thái
 
-Run `bash scripts/quality_gate.sh` for the repository checks. Once `backend-java/gradlew` exists, this also runs `./gradlew clean check`. Add focused tests for changed behavior and report the command and outcome. Mark a task complete only after acceptance criteria pass and a commit exists; `task_state.py done` records that evidence. The master plan checklist is updated by that command.
+Chạy `bash scripts/quality_gate.sh`. Khi có `backend-java/gradlew`, lệnh này cũng chạy `./gradlew clean check`. Bổ sung test tập trung cho hành vi thay đổi, báo lệnh và kết quả thực tế. Chỉ đánh dấu hoàn tất sau khi tiêu chí nghiệm thu đạt, có commit và file review; `task_state.py done` lưu bằng chứng và cập nhật checklist trong kế hoạch tổng thể.
 
-## Collaboration
+## Phối hợp
 
-Use [docs/AGENT_WORKFLOWS.md](docs/AGENT_WORKFLOWS.md) for feature, bug, refactor, review, worktree, and handoff procedures. Delegate only independent tasks when the user or current instructions authorize parallel agents. Give each agent a separate worktree and file ownership; the coordinator verifies and integrates results. Do not automatically merge, push, deploy, or publish.
+Theo [quy trình agent](docs/AGENT_WORKFLOWS.md) cho tính năng, sửa lỗi, tái cấu trúc, review, worktree và bàn giao. Chỉ giao task độc lập khi người dùng hoặc hướng dẫn hiện hành cho phép chạy agent song song. Mỗi agent cần worktree và phạm vi file riêng; người điều phối kiểm chứng rồi tích hợp. Không tự động merge, push, deploy hoặc publish.

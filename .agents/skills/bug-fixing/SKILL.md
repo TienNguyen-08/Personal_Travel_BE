@@ -1,8 +1,8 @@
 ---
 name: bug-fixing
-description: Reproduce and fix a Java backend defect with a focused regression test and verified outcome.
+description: Tái hiện và sửa lỗi Java backend bằng regression test tập trung và kết quả kiểm chứng thực tế.
 ---
 
-# Bug fixing
+# Sửa lỗi
 
-Follow `docs/AGENT_WORKFLOWS.md`. Capture observed versus expected behavior and reproduce it at the boundary where it fails. Add a regression test that fails before the fix when feasible. Trace the cause through the owning module, make the smallest correct change, and run the regression plus quality gate. Report the cause, changed behavior, and actual test results. Link the affected BE task without assuming the fix completes its full acceptance gate.
+Theo `docs/AGENT_WORKFLOWS.md`. Ghi hành vi quan sát và mong đợi, tái hiện ở ranh giới xảy ra lỗi. Thêm regression test thất bại trước khi sửa nếu khả thi. Truy nguyên trong module sở hữu, sửa đúng nguyên nhân với phạm vi nhỏ, chạy regression test và quality gate. Báo nguyên nhân, hành vi đã đổi và kết quả test thực tế; cập nhật file review của BE task liên quan. Không mặc định lỗi đã sửa đồng nghĩa toàn bộ gate của task đạt.

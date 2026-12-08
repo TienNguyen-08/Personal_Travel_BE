@@ -1,8 +1,8 @@
 ---
 name: refactoring
-description: Restructure Java backend code while preserving observable behavior, schema, and public API contracts.
+description: Tái cấu trúc Java backend nhưng giữ hành vi quan sát được, schema và hợp đồng API công khai.
 ---
 
-# Refactoring
+# Tái cấu trúc
 
-Follow `docs/AGENT_WORKFLOWS.md`. State the structural goal and contracts to preserve. Keep feature module ownership and application interfaces intact; simplify code without adding speculative abstractions. Use characterization or contract tests where behavior is subtle, then run the applicable tests and quality gate. Review the diff for unintended migrations, API response changes, permission changes, and coupling. Record any intentional behavior change as a feature or bug fix rather than hiding it in the refactor.
+Theo `docs/AGENT_WORKFLOWS.md`. Nêu mục tiêu cấu trúc và các hợp đồng phải giữ. Giữ quyền sở hữu module và application interface; đơn giản hóa mã mà không thêm abstraction suy đoán. Dùng characterization/contract test khi hành vi khó nhận biết, rồi chạy test phù hợp và quality gate. Review diff về migration ngoài ý muốn, response API, quyền truy cập và coupling; ghi trong file review. Hành vi cố ý thay đổi phải được ghi thành tính năng hoặc sửa lỗi, không giấu trong refactor.

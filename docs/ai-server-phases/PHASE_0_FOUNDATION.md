@@ -1,37 +1,37 @@
-# Phase 0 — Foundation and feasibility (P0)
+# Phase 0 — Nền tảng và kiểm tra khả thi (P0)
 
-**Goal:** Prove the selected stack and paid-provider feasibility before building the full pipeline. **Entry:** master plan reviewed; repository location and permitted sample media identified. **Exit:** local stack starts, representative real video analysis succeeds, limits/costs/terms are recorded. All items remain TODO.
+**Mục tiêu:** Chứng minh stack và provider trả phí khả thi trước khi xây pipeline đầy đủ. **Đầu vào:** đã review master plan, biết nơi đặt repository và media mẫu được phép. **Đầu ra:** stack local chạy, phân tích video thật đại diện thành công, giới hạn/chi phí/điều khoản được ghi. Mọi mục vẫn chưa thực hiện.
 
-## AI-001 — Repository and quality baseline
+## AI-001 — Repository và baseline chất lượng
 
-- **Depends on:** none. **Deliver:** `ai-server-python/` layout from master plan, Python 3.12 project with pinned runtime/dev dependencies and lock strategy, README, `.env.example`, pytest, lint and type-check commands, CI job.
-- **Steps:** create FastAPI app/worker entry points and domain/application/infrastructure packages; configure package imports, formatting, lint/type strictness and test discovery; add a minimal smoke test and reproducible setup commands. Keep secrets and video fixtures out of Git.
-- **Accept:** fresh checkout installs using the documented command; lint, type check and smoke test pass; CI runs the same checks. **Evidence:** dependency lock, command output and CI run.
+- **Phụ thuộc:** không. **Đầu ra:** cấu trúc `ai-server-python/` theo master plan, Python 3.12 với dependency runtime/dev ghim phiên bản và chiến lược lock, README, `.env.example`, pytest, lint/type check, CI job.
+- **Bước làm:** tạo entry point FastAPI/worker và package domain/application/infrastructure; cấu hình import, format, độ nghiêm lint/type và test discovery; thêm smoke test tối thiểu, lệnh setup tái lập được. Không commit secret/video fixture.
+- **Nghiệm thu:** checkout sạch cài được theo lệnh tài liệu; lint, type check, smoke test qua; CI chạy cùng kiểm tra. **Bằng chứng:** dependency lock, output lệnh, CI run.
 
-## AI-002 — Local deployment baseline
+## AI-002 — Baseline triển khai local
 
-- **Depends on:** AI-001. **Deliver:** Dockerfile and Compose services for API, worker, PostgreSQL 16 with pgvector, private shared temporary volume and separate database role.
-- **Steps:** add `/health/live` for process health and `/health/ready` for required dependency readiness; configure volume permissions, resource limits and environment injection; verify API and worker can access the same private workspace and database without exposing media publicly.
-- **Accept:** `docker compose up` reaches healthy state from clean volume; stopping/restarting services preserves DB state; failed DB makes readiness fail. **Tests/evidence:** Compose smoke run, logs and health responses.
+- **Phụ thuộc:** AI-001. **Đầu ra:** Dockerfile/Compose cho API, worker, PostgreSQL 16 + pgvector, private shared temporary volume và DB role riêng.
+- **Bước làm:** thêm `/health/live` cho process và `/health/ready` cho dependency; cấu hình quyền volume, giới hạn tài nguyên, biến môi trường; xác nhận API/worker cùng dùng workspace và DB riêng tư mà không lộ media.
+- **Nghiệm thu:** `docker compose up` healthy từ volume sạch; restart giữ DB; DB lỗi làm readiness fail. **Test/bằng chứng:** Compose smoke, log, health response.
 
-## AI-003 — Gemini multimodal spike
+## AI-003 — Spike Gemini đa phương thức
 
-- **Depends on:** AI-001; sample rights and credentials. **Deliver:** opt-in spike script, 5–10 permitted short videos, measured results and ADR for model choice.
-- **Steps:** test Vietnamese/English speech, visual text, silent and multi-place clips; request structured JSON; record upload method, supported formats/sizes, latency, token/media billing, failures and remote upload deletion behavior. Verify what deletion confirmation the API actually returns. Avoid logging raw content.
-- **Accept:** at least one real video yields usable structured output; limits, cost per sample, failure modes and deletion semantics are written down. If infeasible, mark blocker and stop expansion. **Evidence:** redacted result samples, measurements, provider references and ADR.
+- **Phụ thuộc:** AI-001, quyền dùng mẫu và credential. **Đầu ra:** script spike opt-in, 5–10 video ngắn được phép, số đo và ADR chọn model.
+- **Bước làm:** thử tiếng Việt/Anh, chữ trong hình, video im lặng/nhiều place; yêu cầu JSON có cấu trúc; ghi cách upload, format/kích thước hỗ trợ, latency, token/media billing, lỗi và hành vi xóa file remote. Kiểm tra API thật sự xác nhận xóa đến mức nào; không log nội dung thô.
+- **Nghiệm thu:** ít nhất một video thật cho kết quả có cấu trúc dùng được; ghi giới hạn, chi phí mỗi mẫu, kiểu lỗi và ý nghĩa xóa. Nếu không khả thi, ghi blocker và dừng mở rộng. **Bằng chứng:** mẫu kết quả đã che dữ liệu, số đo, nguồn provider và ADR.
 
-## AI-004 — Maps and embedding feasibility
+## AI-004 — Khả thi Maps và embedding
 
-- **Depends on:** credentials, billing and policy review. **Deliver:** Places field-mask/attribution/retention decision and embedding model/dimension ADR.
-- **Steps:** test Text Search and Place Details on permitted examples; record billed fields, quota/timeouts, Google Place ID handling and display attribution; test candidate embedding model on representative summaries; document dimension, normalization, model change strategy and whether third-party content can enter embeddings.
-- **Accept:** account access works, required fields are obtainable, retention constraints are documented, one embedding baseline is selected. **Evidence:** redacted request/response, cost and policy notes.
+- **Phụ thuộc:** credential, billing và review policy. **Đầu ra:** quyết định field mask/attribution/retention Places và ADR model/dimension embedding.
+- **Bước làm:** thử Text Search/Place Details với ví dụ được phép; ghi field tính phí, quota/timeout, cách giữ Google Place ID và attribution; thử embedding model trên summary đại diện; ghi dimension, normalization, cách đổi model và quyền đưa nội dung bên thứ ba vào embedding.
+- **Nghiệm thu:** account truy cập được, lấy đủ field cần, ghi ràng buộc retention, chọn một embedding baseline. **Bằng chứng:** request/response đã che dữ liệu, chi phí và ghi chú policy.
 
-## AI-005 — Initial data and job repository
+## AI-005 — Dữ liệu đầu và job repository
 
-- **Depends on:** AI-001/002; model decisions from AI-003/004 where relevant. **Deliver:** Alembic initial migration, SQLAlchemy models/repository, env documentation and ADRs.
-- **Steps:** create UUID/UTC job, source and cleanup tables with owner-scoped idempotency uniqueness, status/lease indexes and FK constraints; add migration upgrade/downgrade and transactional repository methods; reserve versioned fields for later analyses and vectors without assuming unknown dimensions.
-- **Accept:** clean DB migrates and rolls back in test; duplicate scoped idempotency is rejected; job/lease queries use indexes. **Evidence:** migration tests, schema dump/EXPLAIN and ADR links.
+- **Phụ thuộc:** AI-001/002, quyết định model từ AI-003/004 khi liên quan. **Đầu ra:** Alembic migration đầu, SQLAlchemy model/repository, tài liệu env và ADR.
+- **Bước làm:** tạo bảng job/source/cleanup với UUID/UTC, unique idempotency theo owner, index status/lease, FK; thêm migration upgrade/downgrade và repository transaction; chừa field version cho analysis/vector sau mà không đoán dimension.
+- **Nghiệm thu:** DB sạch migrate/rollback trong test; idempotency trùng trong cùng scope bị từ chối; job/lease query dùng index. **Bằng chứng:** migration test, schema dump/EXPLAIN, ADR.
 
-## Phase gate
+## Gate của phase
 
-Run from a clean checkout; record exact versions, commands, successful real sample result, provider costs/limits and open decisions. Proceed only when video feasibility and deletion behavior are understood. Never label a proposed default as a verified provider limit.
+Chạy từ checkout sạch; ghi phiên bản, lệnh, kết quả video thật thành công, chi phí/giới hạn provider và quyết định còn mở. Chỉ đi tiếp khi hiểu tính khả thi video và cách xóa remote. Không gọi giá trị mặc định đề xuất là giới hạn provider đã kiểm chứng.

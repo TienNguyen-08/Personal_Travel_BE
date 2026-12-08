@@ -1,27 +1,27 @@
-# Project context
+# Bối cảnh dự án
 
-## Source of truth
+## Nguồn thông tin chính
 
-- [Java backend master plan](BE_JAVA_MASTER_PLAN.md): product scope, architecture, API, data, BE task acceptance gates, and OJT evidence.
-- [Java implementation order](BE_JAVA_IMPLEMENTATION_TASKS.md): dependencies and milestones.
-- [AI server master plan](AI_SERVER_MASTER_PLAN.md): separate, deferred service. It must not become a Java MVP runtime dependency.
-- [Agent workflows](AGENT_WORKFLOWS.md): how to perform and verify work.
+- [Kế hoạch tổng thể Java backend](BE_JAVA_MASTER_PLAN.md): phạm vi sản phẩm, kiến trúc, API, dữ liệu, gate nghiệm thu BE task và bằng chứng OJT.
+- [Thứ tự triển khai Java](BE_JAVA_IMPLEMENTATION_TASKS.md): phụ thuộc và mốc.
+- [Kế hoạch AI server](AI_SERVER_MASTER_PLAN.md): dịch vụ tương lai, tách biệt; không phải phụ thuộc runtime của Java MVP.
+- [Quy trình agent](AGENT_WORKFLOWS.md): cách làm và kiểm chứng.
 
-## Product and boundaries
+## Sản phẩm và ranh giới
 
-Build a standalone personal travel planning backend. MVP users can authenticate, create and search places manually, plan trips and ordered itineraries, detect schedule conflicts, and view trip statistics. The initial workspace is single-user, but records must be owner-scoped. Google Places and expenses are optional. Python/AI ingestion, video, embeddings, route optimization, and mobile clients are deferred.
+Xây dựng Java backend độc lập để lập kế hoạch du lịch cá nhân. MVP cho phép xác thực, tạo/tìm place thủ công, lập trip và itinerary có thứ tự, phát hiện trùng lịch, xem thống kê trip. Ban đầu workspace có một người dùng nhưng dữ liệu vẫn phải giới hạn theo owner. Google Places và expense là phần mở rộng tùy chọn. Python/AI, video, embedding, tối ưu tuyến đường và ứng dụng di động được hoãn.
 
-The implementation uses Java 21, Spring Boot 3.5.16, Spring MVC, and Gradle Wrapper 8.14.6 per [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). PostgreSQL 16/PostGIS, Flyway, and Docker Compose are configured per [ADR 0002](../backend-java/docs/adr/0002-postgis-and-migrations.md). Testcontainers checks PostGIS migrations during `clean check`. [Session authentication](../backend-java/docs/adr/0003-session-authentication.md) is designed but remains for BE-101/102 to implement. Package by feature: `auth`, `place`, `trip`, optional `expense`, and `shared`. The [architecture and planned ERD](../backend-java/docs/architecture.md) define ownership and module contracts; business tables are not yet migrated.
+Java 21, Spring Boot 3.5.16, Spring MVC và Gradle Wrapper 8.14.6 được chốt trong [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). PostgreSQL 16/PostGIS, Flyway và Docker Compose theo [ADR 0002](../backend-java/docs/adr/0002-postgis-and-migrations.md). Testcontainers kiểm tra migration PostGIS trong `clean check`. [Xác thực bằng session](../backend-java/docs/adr/0003-session-authentication.md) đã thiết kế nhưng BE-101/102 chưa triển khai. Các module: `auth`, `place`, `trip`, `shared` và `expense` tùy chọn. [Kiến trúc/ERD dự kiến](../backend-java/docs/architecture.md) xác định quyền sở hữu và hợp đồng liên module; các bảng nghiệp vụ chưa có migration.
 
-## Critical invariants
+## Bất biến quan trọng
 
-- Require authentication and owner scope for protected reads and writes.
-- Validate trip date range, day ownership, place ownership, and itinerary schedule in the trip timezone.
-- Apply the same trip revision check to every itinerary mutation; stale writes return 409 and invalid writes roll back.
-- Archive a place referenced by itinerary history rather than silently deleting that history.
-- Use Flyway for schema changes and Hibernate `ddl-auto=validate`; PostGIS radius search uses meters.
-- Do not expose JPA entities as API responses. Use RFC 9457 Problem Details for errors.
+- Yêu cầu xác thực và lọc owner cho mọi đọc/ghi tài nguyên được bảo vệ.
+- Kiểm tra khoảng ngày trip, quyền sở hữu day/place và lịch theo múi giờ trip.
+- Mọi ghi itinerary dùng cùng revision check; ghi cũ trả 409, ghi sai rollback.
+- Archive place đã được itinerary tham chiếu; không xóa âm thầm lịch sử.
+- Flyway quản lý schema, Hibernate dùng `ddl-auto=validate`; tìm kiếm bán kính PostGIS tính bằng mét.
+- Không trả JPA entity trực tiếp qua API; lỗi dùng RFC 9457 Problem Details.
 
-## Current state and next step
+## Trạng thái hiện tại và bước tiếp theo
 
-The BE-001 skeleton, BE-002 local database setup, and BE-004 Testcontainers/JaCoCo gate are complete. BE-005 documents the architecture, ownership, and local runbook. BE-030 is next in the foundation dependency order after BE-005 is verified and recorded. No hosted CI run or deployment has been verified.
+BE-001, BE-002, BE-004 và BE-005 đã hoàn tất theo [trạng thái task](../.agent-state/tasks.json). BE-005 ghi kiến trúc, owner và runbook; BE-030 là task kế tiếp theo phụ thuộc. Chưa có bằng chứng CI hosted hoặc triển khai production.

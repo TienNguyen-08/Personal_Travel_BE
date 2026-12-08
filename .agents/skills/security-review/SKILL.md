@@ -1,8 +1,8 @@
 ---
 name: security-review
-description: Audit Java backend authentication, authorization, data exposure, secrets, and deployment settings when security review is requested or a security task is active.
+description: Rà soát xác thực, phân quyền, lộ dữ liệu, secret và cấu hình triển khai Java backend khi có task bảo mật.
 ---
 
-# Security review
+# Rà soát bảo mật
 
-Trace each protected route through authentication to owner-scoped data access. Check session cookie flags, CSRF, CORS allowlist, password hashing/bootstrap, resource ID enumeration, logging redaction, Actuator exposure, and secret handling against `docs/BE_JAVA_MASTER_PLAN.md`. Validate important findings with a focused test or reproducible request where possible. Report severity, affected path, exploit precondition, and a concrete fix. Do not broaden a routine feature task into a full audit unless the task warrants it; do not claim a security pass without running the relevant checks.
+Lần theo từng route được bảo vệ từ xác thực đến truy vấn dữ liệu có owner scope. Kiểm tra cờ session cookie, CSRF, CORS allowlist, hash/bootstrap mật khẩu, đoán ID tài nguyên, log redaction, lộ Actuator và secret theo `docs/BE_JAVA_MASTER_PLAN.md`. Xác thực phát hiện quan trọng bằng test hoặc request tái hiện khi khả thi. Báo mức độ, đường dẫn, điều kiện khai thác và cách sửa; ghi vào file review task. Không mở rộng một task thường thành audit toàn diện khi không cần; không tuyên bố bảo mật đạt khi chưa chạy kiểm tra liên quan.

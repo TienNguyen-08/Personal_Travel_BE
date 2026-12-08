@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from task_review import validate_review
+
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs/BE_JAVA_MASTER_PLAN.md"
 SKILLS = ROOT / ".agents/skills"
@@ -30,6 +32,8 @@ else:
             ERRORS.append(f"Invalid status for {task_id}")
         if entry.get("status") == "done" and not all(entry.get(field) for field in ("commit", "tests", "result", "evidence")):
             ERRORS.append(f"Missing completion evidence for {task_id}")
+        if entry.get("status") == "done":
+            ERRORS.extend(validate_review(ROOT, task_id))
 
 for checked, task_id in TASKS:
     if (checked == "x") != (state.get(task_id, {}).get("status") == "done"):

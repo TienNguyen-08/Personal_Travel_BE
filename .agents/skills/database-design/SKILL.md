@@ -1,8 +1,8 @@
 ---
 name: database-design
-description: Design or change PostgreSQL/PostGIS schemas, Flyway migrations, constraints, and queries for the Java backend.
+description: Thiết kế hoặc thay đổi schema PostgreSQL/PostGIS, migration Flyway, ràng buộc và truy vấn của Java backend.
 ---
 
-# Database design
+# Thiết kế cơ sở dữ liệu
 
-Start from the domain table in `docs/BE_JAVA_MASTER_PLAN.md`. Define keys, foreign keys, owner filters, uniqueness, indexes, and deletion/archive behavior together with application validation. Use Flyway migrations as the schema source and verify Hibernate mappings with `ddl-auto=validate`. Use geography(Point,4326), coordinate bounds, GiST, and `ST_DWithin` in meters for radius search. For itinerary order updates, account for unique `(day, position)` during atomic moves. Test new migrations and nontrivial queries against PostgreSQL/PostGIS, including rollback and owner isolation where relevant. Never claim database behavior from an H2-only test.
+Bắt đầu từ bảng domain trong `docs/BE_JAVA_MASTER_PLAN.md`. Xác định khóa chính/ngoại, owner filter, tính duy nhất, index và hành vi xóa/archive cùng validation ở application. Flyway là nguồn schema; kiểm tra Hibernate mapping với `ddl-auto=validate`. Tìm kiếm bán kính dùng geography(Point,4326), kiểm tra tọa độ, GiST và `ST_DWithin` theo mét. Khi đổi thứ tự itinerary, xử lý unique `(day, position)` trong thao tác nguyên tử. Test migration và truy vấn không tầm thường trên PostgreSQL/PostGIS, gồm rollback và cách ly owner khi phù hợp. Không kết luận hành vi PostgreSQL chỉ từ test H2.
