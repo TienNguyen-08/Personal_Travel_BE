@@ -1,6 +1,6 @@
 # Java backend — thứ tự triển khai
 
-Nguồn chính: [kế hoạch tổng thể](BE_JAVA_MASTER_PLAN.md). Trạng thái task được theo dõi bằng `python3 scripts/task_state.py list`; đừng suy ra từ thứ tự trong bảng. MVP gồm 32 BE task, phần mở rộng gồm 6 task. Sau BE-101, BE-102 là task kế tiếp theo phụ thuộc.
+Nguồn chính: [kế hoạch tổng thể](BE_JAVA_MASTER_PLAN.md). Trạng thái task được theo dõi bằng `python3 scripts/task_state.py list`; đừng suy ra từ thứ tự trong bảng. MVP gồm 32 BE task, phần mở rộng gồm 6 task. Sau BE-102, BE-103 là task kế tiếp theo phụ thuộc.
 
 ## Nguyên tắc
 
@@ -33,6 +33,6 @@ Gate phase 0: checkout sạch build được, DB mới migrate/Hibernate validat
 
 ## Lịch sử khởi tạo và bằng chứng
 
-BE-001 đã chọn Java 21, Spring Boot 3.5.16 và Gradle 8.14.6, tạo skeleton/context test. BE-002 đã thêm Compose PostGIS/Flyway và test DB mới. BE-004 đã thêm Testcontainers/JaCoCo; BE-005 đã chốt ADR/ERD/runbook. BE-030 thêm architecture test; BE-003 thêm hợp đồng lỗi HTTP, validation, request ID và OpenAPI. BE-101 thêm Flyway V2 `users`, hash bcrypt và bootstrap từ file secret; quality gate local qua với Testcontainers PostGIS, còn script Compose DB riêng chưa qua do Docker Desktop lỗi. Bằng chứng thực tế và luồng kiến trúc của từng task nằm tại `backend-java/docs/ojt/` và `backend-java/docs/reviews/`. Mentor xác nhận OJT là bước riêng; không tự đánh dấu.
+BE-001 đã chọn Java 21, Spring Boot 3.5.16 và Gradle 8.14.6, tạo skeleton/context test. BE-002 đã thêm Compose PostGIS/Flyway và test DB mới. BE-004 đã thêm Testcontainers/JaCoCo; BE-005 đã chốt ADR/ERD/runbook. BE-030 thêm architecture test; BE-003 thêm hợp đồng lỗi HTTP, validation, request ID và OpenAPI. BE-101 thêm Flyway V2 `users`, hash bcrypt và bootstrap từ file secret; quality gate local qua với Testcontainers PostGIS, còn script Compose DB riêng chưa qua do Docker Desktop lỗi. BE-102 thêm API auth/session/CSRF/CORS và test HTTP trên PostGIS; quality gate local qua. Bằng chứng thực tế và luồng kiến trúc của từng task nằm tại `backend-java/docs/ojt/` và `backend-java/docs/reviews/`. Mentor xác nhận OJT là bước riêng; không tự đánh dấu.
 
 Ước lượng ban đầu: MVP 17–25 ngày công, phần mở rộng 4–7 ngày; chưa tính frontend và mentor review.

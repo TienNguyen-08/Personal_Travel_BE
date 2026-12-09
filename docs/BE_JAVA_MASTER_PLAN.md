@@ -140,7 +140,7 @@ Tổng 38 task: 32 MVP và 6 tùy chọn. ID BE-030 đến BE-038 đến từ ph
 ### Phase 1 — Xác thực (4 task)
 
 - [x] BE-101 Schema/repository user, bootstrap an toàn và hash mật khẩu.
-- [ ] BE-102 Login/logout/me, bảo mật session, cấu hình CSRF/CORS.
+- [x] BE-102 Login/logout/me, bảo mật session, cấu hình CSRF/CORS.
 - [ ] BE-103 Quy ước phân quyền theo owner và kiểm tra ở service.
 - [ ] BE-104 Integration test bảo mật: chưa đăng nhập, đúng owner và khác owner.
 
