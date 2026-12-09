@@ -1,6 +1,6 @@
 # Kiến trúc Java backend và ERD dự kiến
 
-Trạng thái: baseline thiết kế BE-005, có architecture test BE-030. Flyway V1 tạo extension PostGIS, V2 tạo bảng `users`. Các bảng place và trip bên dưới **mới là kế hoạch**; BE-201 và BE-301 sở hữu migration tương ứng và phải đối chiếu kiểu SQL/constraint thực tế với thiết kế này.
+Trạng thái: baseline thiết kế BE-005, có architecture test BE-030. Flyway V1 tạo extension PostGIS, V2 tạo bảng `users`, V3 thêm cờ admin cho CRUD user local theo ADR 0006. Các bảng place và trip bên dưới **mới là kế hoạch**; BE-201 và BE-301 sở hữu migration tương ứng và phải đối chiếu kiểu SQL/constraint thực tế với thiết kế này.
 
 ## Ranh giới module
 
@@ -37,6 +37,7 @@ erDiagram
         uuid id PK
         string login UK
         string password_hash
+        boolean is_admin
         timestamptz created_at
         timestamptz updated_at
     }
@@ -87,7 +88,7 @@ erDiagram
 
 | Quy tắc | Cách thực thi dự kiến và task sở hữu |
 | --- | --- |
-| Danh tính tài khoản | Flyway V2 tạo `users.login` unique và check định dạng; BE-101 lưu hash bcrypt, bootstrap từ file secret được chỉ định, không có secret mặc định. |
+| Danh tính tài khoản | Flyway V2 tạo `users.login` unique và check định dạng; BE-101 lưu hash bcrypt, bootstrap từ file secret được chỉ định. Flyway V3 thêm admin duy nhất cho CRUD local có xác thực; không có secret mặc định. |
 | Truy cập place | `places.owner_id` tham chiếu `users.id`; mọi place query có user ID đã xác thực. `place_sources` kế thừa owner qua `places`. BE-201/202/205 sở hữu schema/hành vi. |
 | Truy cập trip | `trips.owner_id` tham chiếu `users.id`; mọi trip query có user ID đã xác thực. `trip_days` kế thừa owner qua `trips`. BE-301/302 sở hữu schema/hành vi. |
 | Cùng owner của item | Item chỉ liên kết place có `owner_id` bằng owner của trip. Trip application service đọc cả hai qua contract có owner scope trong transaction ghi. FK đơn giản không bảo đảm đẳng thức giữa hai bảng; thiết kế đầu dùng application validation, BE-301/303 phải test. Thêm owner column dư và composite FK sau này cần ADR riêng. |

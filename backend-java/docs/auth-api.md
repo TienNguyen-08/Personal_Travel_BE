@@ -1,6 +1,6 @@
 # Hợp đồng xác thực session — BE-102
 
-Mọi route dưới `/api/v1` cần session đã đăng nhập, trừ `GET /api/v1/auth/csrf` và `POST /api/v1/auth/login`. `GET /actuator/health` và `/v3/api-docs` được đọc công khai. Không có endpoint đăng ký. Danh tính trả về gồm UUID `id` và `login`; client không được gửi owner ID để chọn dữ liệu.
+Mọi route dưới `/api/v1` cần session đã đăng nhập, trừ `GET /api/v1/auth/csrf` và `POST /api/v1/auth/login`. `GET /actuator/health` và `/v3/api-docs` được đọc công khai. Không có endpoint đăng ký. Danh tính trả về gồm UUID `id`, `login` và cờ `admin`; client không được gửi owner ID để chọn dữ liệu. [CRUD user local](user-management-api.md) chỉ dành cho admin bootstrap.
 
 ## Luồng client
 

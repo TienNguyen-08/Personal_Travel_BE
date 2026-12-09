@@ -1,5 +1,6 @@
 package com.travelplanner.auth.infrastructure;
 
+import com.travelplanner.auth.application.UserAccountRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +13,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
@@ -43,7 +45,8 @@ class AuthSecurityConfiguration {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityProblemWriter problems,
-            SecurityContextRepository contexts, CsrfTokenRepository csrfTokens) throws Exception {
+            SecurityContextRepository contexts, CsrfTokenRepository csrfTokens,
+            UserAccountRepository users) throws Exception {
         http
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
@@ -73,7 +76,8 @@ class AuthSecurityConfiguration {
                                 problems.forbidden(request, response)))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
-                .logout(logout -> logout.disable());
+                .logout(logout -> logout.disable())
+                .addFilterBefore(new UserSessionValidationFilter(users, problems), AuthorizationFilter.class);
         return http.build();
     }
 

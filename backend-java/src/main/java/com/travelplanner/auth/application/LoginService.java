@@ -27,6 +27,6 @@ public class LoginService {
         if (!passwordEncoder.matches(password, account.passwordHash())) {
             throw new InvalidCredentialsException();
         }
-        return new AuthenticatedUser(account.id(), account.login());
+        return new AuthenticatedUser(account.id(), account.login(), account.admin(), account.updatedAt());
     }
 }

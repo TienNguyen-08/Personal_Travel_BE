@@ -1,6 +1,6 @@
 # Java backend — thứ tự triển khai
 
-Nguồn chính: [kế hoạch tổng thể](BE_JAVA_MASTER_PLAN.md). Trạng thái task được theo dõi bằng `python3 scripts/task_state.py list`; đừng suy ra từ thứ tự trong bảng. MVP gồm 32 BE task, phần mở rộng gồm 6 task. Sau BE-102, BE-103 là task kế tiếp theo phụ thuộc.
+Nguồn chính: [kế hoạch tổng thể](BE_JAVA_MASTER_PLAN.md). Trạng thái task được theo dõi bằng `python3 scripts/task_state.py list`; đừng suy ra từ thứ tự trong bảng. MVP gồm 33 BE task, phần mở rộng gồm 6 task. Theo yêu cầu CRUD user local, BE-105 được thêm sau BE-102 và trước BE-103.
 
 ## Nguyên tắc
 
@@ -14,7 +14,7 @@ Nguồn chính: [kế hoạch tổng thể](BE_JAVA_MASTER_PLAN.md). Trạng th�
 | --- | --- | --- | --- |
 | 0A — Khởi tạo | BE-001 → BE-002 → BE-004 | Gradle/Spring Boot/Java 21; Compose PostGIS/Flyway; `clean check`, context test, migration DB mới, Testcontainers | Không |
 | 0B — Quy ước | BE-005 → BE-030 → BE-003 | ADR/ERD/ranh giới module, architecture test; Problem Details, validation, request ID, OpenAPI | 0A |
-| 1 — Auth | BE-101 → BE-102 → BE-103 → BE-104 | Bootstrap user an toàn, session cookie/CSRF/CORS, owner scope, test 401/khác owner | 0B |
+| 1 — Auth | BE-101 → BE-102 → BE-105 → BE-103 → BE-104 | Bootstrap user an toàn, session cookie/CSRF/CORS, CRUD user local có admin, owner scope, test 401/khác owner | 0B |
 | 2A — Place cơ bản | BE-201 → BE-031 → BE-202 → BE-205 | Schema, hợp đồng đọc/ghi, CRUD/archive, xử lý trùng và cách ly owner | 1 |
 | 2B — Tìm place | BE-032 → BE-033 → BE-203 → BE-204 | Sort whitelist + ID tie-breaker, Specification có owner, pagination/filter, `ST_DWithin`/GiST trên PostGIS | 2A |
 | 3A — Trip cơ bản | BE-301 → BE-035 → BE-302 → BE-303 | Schema/constraint, transition table, CRUD/sinh day, ghi item theo revision | 2 |

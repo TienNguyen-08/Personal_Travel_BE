@@ -22,6 +22,9 @@ class UserEntity {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "is_admin", nullable = false)
+    private boolean admin;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -35,11 +38,12 @@ class UserEntity {
         this.id = account.id();
         this.login = account.login();
         this.passwordHash = account.passwordHash();
+        this.admin = account.admin();
         this.createdAt = account.createdAt();
         this.updatedAt = account.updatedAt();
     }
 
     UserAccount toAccount() {
-        return new UserAccount(id, login, passwordHash, createdAt, updatedAt);
+        return new UserAccount(id, login, passwordHash, admin, createdAt, updatedAt);
     }
 }

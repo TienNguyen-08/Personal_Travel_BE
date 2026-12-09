@@ -126,7 +126,7 @@ Mọi route dưới `/api/v1`. Dùng JSON DTO, pagination, validation và RFC 94
 
 ## 6. Lộ trình triển khai
 
-Tổng 38 task: 32 MVP và 6 tùy chọn. ID BE-030 đến BE-038 đến từ phần mở rộng kỹ năng; chạy theo phase/phụ thuộc, không theo số. Trạng thái checkbox được `task_state.py` cập nhật. Mỗi task cần mã hoặc tài liệu, test phù hợp, commit, bằng chứng và [file review](../backend-java/docs/reviews/TEMPLATE.md) nêu luồng kiến trúc/kết quả test; chỉ đánh dấu hoàn tất khi gate đạt.
+Tổng 39 task: 33 MVP và 6 tùy chọn. ID BE-030 đến BE-038 đến từ phần mở rộng kỹ năng; BE-105 là CRUD user local theo [ADR 0006](../backend-java/docs/adr/0006-local-user-management.md). Chạy theo phase/phụ thuộc, không theo số. Trạng thái checkbox được `task_state.py` cập nhật. Mỗi task cần mã hoặc tài liệu, test phù hợp, commit, bằng chứng và [file review](../backend-java/docs/reviews/TEMPLATE.md) nêu luồng kiến trúc/kết quả test; chỉ đánh dấu hoàn tất khi gate đạt.
 
 ### Phase 0 — Nền tảng (6 task)
 
@@ -137,10 +137,11 @@ Tổng 38 task: 32 MVP và 6 tùy chọn. ID BE-030 đến BE-038 đến từ ph
 - [x] BE-005 ADR, ERD, quy tắc ranh giới module và runbook local. Gate: review kiến trúc và ownership.
 - [x] BE-030 Áp dụng SOLID cho kiến trúc module. Gate: quy tắc phụ thuộc, service tập trung, constructor injection, architecture test; ghi lý do abstraction.
 
-### Phase 1 — Xác thực (4 task)
+### Phase 1 — Xác thực (5 task)
 
 - [x] BE-101 Schema/repository user, bootstrap an toàn và hash mật khẩu.
 - [x] BE-102 Login/logout/me, bảo mật session, cấu hình CSRF/CORS.
+- [ ] BE-105 CRUD user qua REST API có xác thực trong profile local; admin bootstrap quản lý user thường, kiểm chứng trên DB local lưu bền và test case HTTP/DB.
 - [ ] BE-103 Quy ước phân quyền theo owner và kiểm tra ở service.
 - [ ] BE-104 Integration test bảo mật: chưa đăng nhập, đúng owner và khác owner.
 
@@ -237,7 +238,7 @@ Nền tảng 2–4 ngày; auth 2–3; place 4–5; trip 6–9; quality/release 3
 - Tương thích Java/Spring: BE-001 đã cố định phiên bản và kiểm tra Gradle/JDK.
 - Nghiệm thu OJT: mentor phải xác nhận bằng chứng; kế hoạch không đủ.
 
-Baseline đã chấp nhận: [Java/Gradle](../backend-java/docs/adr/0001-foundation-baseline.md), [PostGIS local](../backend-java/docs/adr/0002-postgis-and-migrations.md), [session](../backend-java/docs/adr/0003-session-authentication.md), [quyền sở hữu module](../backend-java/docs/adr/0004-module-ownership.md), [trip lifecycle/revision](../backend-java/docs/adr/0005-trip-lifecycle-and-revision.md). Đích triển khai, map provider, expense và xác thực mobile tương lai còn mở. Hợp đồng Python API được hoãn; không thêm endpoint AI hoặc pgvector placeholder.
+Baseline đã chấp nhận: [Java/Gradle](../backend-java/docs/adr/0001-foundation-baseline.md), [PostGIS local](../backend-java/docs/adr/0002-postgis-and-migrations.md), [session](../backend-java/docs/adr/0003-session-authentication.md), [quyền sở hữu module](../backend-java/docs/adr/0004-module-ownership.md), [trip lifecycle/revision](../backend-java/docs/adr/0005-trip-lifecycle-and-revision.md), [CRUD user local](../backend-java/docs/adr/0006-local-user-management.md). Đích triển khai, map provider, expense và xác thực mobile tương lai còn mở. Hợp đồng Python API được hoãn; không thêm endpoint AI hoặc pgvector placeholder.
 
 ## 12. Quy tắc thực hiện của coding agent
 
@@ -245,6 +246,6 @@ Baseline đã chấp nhận: [Java/Gradle](../backend-java/docs/adr/0001-foundat
 
 ## 13. Bước tiếp theo
 
-1. Thực hiện BE-101 để tạo schema/repository user và bootstrap an toàn theo thứ tự phụ thuộc.
+1. Thực hiện BE-105 để quản lý user trong DB local qua REST API có xác thực; sau đó BE-103 về owner scope.
 2. Gate Phase 0 đã qua trong worktree sạch; tiếp tục Phase 1 trước place/trip.
 3. Gửi mapping OJT cho mentor xem; không tự ghi xác nhận.

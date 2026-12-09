@@ -18,8 +18,8 @@ for path in (ROOT / "AGENTS.md", ROOT / "docs/PROJECT_CONTEXT.md", ROOT / "docs/
     if not path.is_file():
         ERRORS.append(f"Missing {path.relative_to(ROOT)}")
 
-if len(TASKS) != 38 or len({task for _, task in TASKS}) != len(TASKS):
-    ERRORS.append(f"Expected 38 unique BE tasks, found {len(TASKS)}")
+if len(TASKS) != 39 or len({task for _, task in TASKS}) != len(TASKS):
+    ERRORS.append(f"Expected 39 unique BE tasks, found {len(TASKS)}")
 
 state = json.loads((ROOT / ".agent-state/tasks.json").read_text())
 if not isinstance(state, dict):
