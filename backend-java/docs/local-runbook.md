@@ -1,6 +1,6 @@
 # Runbook Java backend tại máy local
 
-Runbook mô tả service sau BE-005: Spring Boot health, PostgreSQL 16/PostGIS, Flyway V1 và Hibernate validation. Auth, place và trip endpoint vẫn là công việc dự kiến.
+Runbook mô tả service sau BE-101: Spring Boot health, PostgreSQL 16/PostGIS, Flyway V1/V2, Hibernate validation và khởi tạo user đầu tiên. Auth API, place và trip endpoint vẫn là công việc dự kiến.
 
 ## Điều kiện cần
 
@@ -22,10 +22,14 @@ docker compose up -d --wait db
 set -a
 . ./.env
 set +a
+umask 077
+openssl rand -base64 24 > .env.bootstrap-password
+export APP_BOOTSTRAP_LOGIN=owner@example.com
+export APP_BOOTSTRAP_PASSWORD_FILE="$(pwd)/.env.bootstrap-password"
 ./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-Shell export đưa cùng giá trị `DB_*` cho Spring Boot; Compose tự đọc `.env`. Giữ tiến trình Gradle chạy; ở shell khác, chạy `curl -f http://localhost:8080/actuator/health`. Response healthy xác nhận ứng dụng đã khởi động. Flyway áp dụng V1 trên DB mới, Hibernate validate schema. Git bỏ qua `.env` chứa secret local đã sinh; không dán nội dung file vào issue.
+Shell export đưa cùng giá trị `DB_*` cho Spring Boot; Compose tự đọc `.env`. `APP_BOOTSTRAP_LOGIN` và đường dẫn tuyệt đối `APP_BOOTSTRAP_PASSWORD_FILE` phải được đặt cùng nhau; file mật khẩu được tạo với quyền truy cập chỉ cho chủ sở hữu và Git bỏ qua `.env.*`. Chỉ lần khởi động đầu tiên với DB trống tạo user; khởi động lại với cùng login không đổi mật khẩu, còn login khác sẽ làm khởi động thất bại. Giữ file mật khẩu ở nơi an toàn để dùng khi BE-102 có API đăng nhập. Có thể bỏ cả hai biến bootstrap khi khởi động lại. Giữ tiến trình Gradle chạy; ở shell khác, chạy `curl -f http://localhost:8080/actuator/health`. Response healthy xác nhận ứng dụng đã khởi động. Flyway áp dụng V1/V2 trên DB mới, Hibernate validate schema. Không dán secret vào issue.
 
 ## Kiểm chứng và dừng
 
@@ -41,4 +45,4 @@ Dừng `bootRun` bằng Ctrl-C. Trong `backend-java/`, `docker compose down` d�
 
 ## Ranh giới hiện tại và xử lý lỗi
 
-Profile `test` tắt DB autoconfiguration cho context test không cần Docker. Profile `local` cần `DB_NAME`, `DB_USER`, `DB_PASSWORD`; `DB_HOST` mặc định `localhost` và `DB_PORT` mặc định 5432. Không kỳ vọng API cần DB hoạt động khi chạy thiếu profile `local`. Compose healthcheck thất bại thường do Docker chưa chạy, cổng bị chiếm hoặc `.env` thiếu giá trị. Ứng dụng không kết nối được DB thường do shell chưa export `.env` hoặc volume DB giữ credential từ `.env` cũ.
+Profile `test` tắt DB autoconfiguration và bootstrap bean cho context test không cần Docker. Profile `local` cần `DB_NAME`, `DB_USER`, `DB_PASSWORD`; `DB_HOST` mặc định `localhost` và `DB_PORT` mặc định 5432. Không kỳ vọng API cần DB hoạt động khi chạy thiếu profile `local`. Compose healthcheck thất bại thường do Docker chưa chạy, cổng bị chiếm hoặc `.env` thiếu giá trị. Ứng dụng không kết nối được DB thường do shell chưa export `.env` hoặc volume DB giữ credential từ `.env` cũ.

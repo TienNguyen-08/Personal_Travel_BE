@@ -47,10 +47,11 @@ class PostgisContainerTest {
 
     @Test
     void migratesAndRunsSpatialQueryAgainstPostgis() {
-        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("1");
+        assertThat(flyway.info().current().getVersion().toString()).isEqualTo("2");
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT count(*) FROM flyway_schema_history WHERE version = '1' AND success",
-                Integer.class)).isEqualTo(1);
+                "SELECT count(*) FROM flyway_schema_history WHERE version IN ('1', '2') AND success",
+                Integer.class)).isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM users", Integer.class)).isZero();
         assertThat(jdbcTemplate.queryForObject("SELECT PostGIS_Version()", String.class)).isNotBlank();
         assertThat(jdbcTemplate.queryForObject("""
                 SELECT ST_DWithin(

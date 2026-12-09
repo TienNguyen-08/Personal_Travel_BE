@@ -6,3 +6,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+
+app:
+  bootstrap:
+    login: ${APP_BOOTSTRAP_LOGIN:}
+    password-file: ${APP_BOOTSTRAP_PASSWORD_FILE:}
