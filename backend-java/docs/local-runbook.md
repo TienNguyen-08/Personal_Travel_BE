@@ -1,6 +1,6 @@
 # Runbook Java backend tại máy local
 
-Runbook mô tả service sau BE-101: Spring Boot health, PostgreSQL 16/PostGIS, Flyway V1/V2, Hibernate validation và khởi tạo user đầu tiên. Auth API, place và trip endpoint vẫn là công việc dự kiến.
+Runbook mô tả service sau BE-102: Spring Boot health, PostgreSQL 16/PostGIS, Flyway V1/V2, bootstrap user và auth API theo session. Place và trip endpoint vẫn là công việc dự kiến.
 
 ## Điều kiện cần
 
@@ -29,7 +29,9 @@ export APP_BOOTSTRAP_PASSWORD_FILE="$(pwd)/.env.bootstrap-password"
 ./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-Shell export đưa cùng giá trị `DB_*` cho Spring Boot; Compose tự đọc `.env`. `APP_BOOTSTRAP_LOGIN` và đường dẫn tuyệt đối `APP_BOOTSTRAP_PASSWORD_FILE` phải được đặt cùng nhau; file mật khẩu được tạo với quyền truy cập chỉ cho chủ sở hữu và Git bỏ qua `.env.*`. Chỉ lần khởi động đầu tiên với DB trống tạo user; khởi động lại với cùng login không đổi mật khẩu, còn login khác sẽ làm khởi động thất bại. Giữ file mật khẩu ở nơi an toàn để dùng khi BE-102 có API đăng nhập. Có thể bỏ cả hai biến bootstrap khi khởi động lại. Giữ tiến trình Gradle chạy; ở shell khác, chạy `curl -f http://localhost:8080/actuator/health`. Response healthy xác nhận ứng dụng đã khởi động. Flyway áp dụng V1/V2 trên DB mới, Hibernate validate schema. Không dán secret vào issue.
+Shell export đưa cùng giá trị `DB_*` cho Spring Boot; Compose tự đọc `.env`. `APP_BOOTSTRAP_LOGIN` và đường dẫn tuyệt đối `APP_BOOTSTRAP_PASSWORD_FILE` phải được đặt cùng nhau; file mật khẩu được tạo với quyền truy cập chỉ cho chủ sở hữu và Git bỏ qua `.env.*`. Chỉ lần khởi động đầu tiên với DB trống tạo user; khởi động lại với cùng login không đổi mật khẩu, còn login khác sẽ làm khởi động thất bại. Giữ file mật khẩu ở nơi an toàn để dùng khi đăng nhập. Có thể bỏ cả hai biến bootstrap khi khởi động lại. Giữ tiến trình Gradle chạy; ở shell khác, chạy `curl -f http://localhost:8080/actuator/health`. Response healthy xác nhận ứng dụng đã khởi động. Flyway áp dụng V1/V2 trên DB mới, Hibernate validate schema. Không dán secret vào issue.
+
+Để kiểm tra auth, lấy CSRF token bằng `GET /api/v1/auth/csrf` cùng cookie session rồi gửi token đó khi `POST /api/v1/auth/login`. Sau login phải lấy token mới. Xem [hợp đồng auth](auth-api.md) để biết response, cookie, timeout và CORS. Mặc định không cho phép cross-origin; nếu frontend local chạy ở origin khác, đặt `APP_ALLOWED_ORIGINS` bằng origin chính xác trước khi khởi động. Khi dùng TLS, đặt `APP_SESSION_COOKIE_SECURE=true`.
 
 ## Kiểm chứng và dừng
 

@@ -22,10 +22,12 @@ Header `X-Request-ID` được phản hồi ở mọi request. Client có thể 
 | HTTP | `code` hiện dùng | Ý nghĩa |
 | --- | --- | --- |
 | 400 | `VALIDATION_FAILED`, `BAD_REQUEST` | DTO/query validation hoặc request không đọc được |
+| 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` | Thiếu session hoặc login không hợp lệ; không tiết lộ login có tồn tại hay không |
+| 403 | `FORBIDDEN` | CSRF token thiếu/sai hoặc thao tác bị quy tắc toàn cục từ chối |
 | 404 | `NOT_FOUND` | Route/tài nguyên không tồn tại; tài nguyên owner khác cũng phải trả cùng dạng này khi BE-103 triển khai |
 | 405 | `METHOD_NOT_ALLOWED` | Method sai; giữ header `Allow` |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Media type sai |
 | 409 | `REVISION_CONFLICT` | Ví dụ cho `ApiException` trong contract test; BE-303/304 sẽ dùng khi triển khai revision thật |
 | 500 | `INTERNAL_ERROR` | Chi tiết server được che |
 
-OpenAPI runtime ở `/v3/api-docs`. `components.schemas.ApiProblem` và các `components.responses` cho 400, 401, 403, 404, 409, 500 là mẫu dùng lại khi thêm endpoint. BE-102 triển khai response xác thực 401/403 ở Spring Security; BE-101/102 chưa có trong BE-003. Các feature sau chọn mã lỗi domain ổn định qua `ApiException`, không đưa trạng thái owner khác vào body.
+OpenAPI runtime ở `/v3/api-docs`. `components.schemas.ApiProblem` và các `components.responses` cho 400, 401, 403, 404, 409, 500 là mẫu dùng lại. BE-102 đã nối 401/403 vào Spring Security và auth route; xem [hợp đồng session](auth-api.md). Các feature sau chọn mã lỗi domain ổn định qua `ApiException`, không đưa trạng thái owner khác vào body.
