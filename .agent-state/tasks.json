@@ -79,14 +79,15 @@
     "updated_at": "2026-12-09T13:33:57+00:00"
   },
   "BE-102": {
-    "commit": "7d37ae1",
+    "commit": "7b5da3e",
     "evidence": "backend-java/docs/ojt/BE-102.md",
-    "result": "Local quality gate passed: 31 JUnit tests, 0 failures/errors, 1 skipped; 5 AuthHttpIntegrationTest cases passed with PostGIS Testcontainers.",
+    "result": "Local quality gate passed: 34 JUnit tests, 0 failures/errors, 1 skipped; 3 live HTTP cases verified Tomcat session cookies, API responses, and PostgreSQL/PostGIS data.",
     "status": "done",
     "tests": [
       "bash scripts/quality_gate.sh",
-      "./gradlew test --tests com.travelplanner.auth.AuthHttpIntegrationTest"
+      "./gradlew test --tests com.travelplanner.auth.AuthHttpIntegrationTest",
+      "./gradlew test --tests com.travelplanner.auth.AuthLiveHttpIntegrationTest"
     ],
-    "updated_at": "2026-12-09T13:53:12+00:00"
+    "updated_at": "2026-12-09T14:00:10+00:00"
   }
 }
