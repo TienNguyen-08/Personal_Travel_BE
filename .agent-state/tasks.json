@@ -89,5 +89,18 @@
       "./gradlew test --tests com.travelplanner.auth.AuthLiveHttpIntegrationTest"
     ],
     "updated_at": "2026-12-09T14:00:10+00:00"
+  },
+  "BE-105": {
+    "commit": "6879a2c",
+    "evidence": "backend-java/docs/ojt/BE-105.md",
+    "result": "40 JUnit tests ran (0 failures, 0 errors, 1 skipped DatabaseMigrationTest), 4 Python tests passed, check_fresh_db.sh passed (V1-V3 + Hibernate validate), live HTTP CRUD + pgdata persistence verified across compose down/up.",
+    "status": "done",
+    "tests": [
+      "bash scripts/quality_gate.sh",
+      "bash backend-java/scripts/check_fresh_db.sh",
+      "./backend-java/gradlew -p backend-java test --tests com.travelplanner.auth.application.UserManagementServiceTest --tests com.travelplanner.architecture.ModuleArchitectureTest",
+      "live local HTTP CRUD smoke test via bootRun (local profile) against Compose DB travel_planner (pgdata)"
+    ],
+    "updated_at": "2026-12-09T16:04:43+00:00"
   }
 }
