@@ -11,7 +11,7 @@
 
 Xây dựng Java backend độc lập để lập kế hoạch du lịch cá nhân. MVP cho phép xác thực, tạo/tìm place thủ công, lập trip và itinerary có thứ tự, phát hiện trùng lịch, xem thống kê trip. Ban đầu workspace có một người dùng nhưng dữ liệu vẫn phải giới hạn theo owner. Google Places và expense là phần mở rộng tùy chọn. Python/AI, video, embedding, tối ưu tuyến đường và ứng dụng di động được hoãn.
 
-Java 21, Spring Boot 3.5.16, Spring MVC và Gradle Wrapper 8.14.6 được chốt trong [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). PostgreSQL 16/PostGIS, Flyway và Docker Compose theo [ADR 0002](../backend-java/docs/adr/0002-postgis-and-migrations.md). Testcontainers kiểm tra migration PostGIS trong `clean check`. [Xác thực bằng session](../backend-java/docs/adr/0003-session-authentication.md) đã thiết kế nhưng BE-101/102 chưa triển khai. Các module: `auth`, `place`, `trip`, `shared` và `expense` tùy chọn. [Kiến trúc/ERD dự kiến](../backend-java/docs/architecture.md) xác định quyền sở hữu và hợp đồng liên module; các bảng nghiệp vụ chưa có migration.
+Java 21, Spring Boot 3.5.16, Spring MVC và Gradle Wrapper 8.14.6 được chốt trong [ADR 0001](../backend-java/docs/adr/0001-foundation-baseline.md). PostgreSQL 16/PostGIS, Flyway và Docker Compose theo [ADR 0002](../backend-java/docs/adr/0002-postgis-and-migrations.md). Testcontainers kiểm tra migration PostGIS trong `clean check`. [Xác thực bằng session](../backend-java/docs/adr/0003-session-authentication.md) đã thiết kế; BE-101 đã tạo bảng user và bootstrap, còn session/API auth thuộc BE-102. Các module: `auth`, `place`, `trip`, `shared` và `expense` tùy chọn. [Kiến trúc/ERD dự kiến](../backend-java/docs/architecture.md) xác định quyền sở hữu và hợp đồng liên module; bảng place/trip chưa có migration.
 
 ## Bất biến quan trọng
 
@@ -24,4 +24,4 @@ Java 21, Spring Boot 3.5.16, Spring MVC và Gradle Wrapper 8.14.6 được chố
 
 ## Trạng thái hiện tại và bước tiếp theo
 
-Xem [trạng thái task](../.agent-state/tasks.json) để biết task đã hoàn tất. BE-005 ghi kiến trúc, owner và runbook; BE-030 bổ sung architecture test cho ranh giới module và layer. BE-003 thêm hợp đồng lỗi HTTP, Bean Validation, request ID và OpenAPI. Gate Phase 0 đã qua trong worktree sạch; BE-101 là task kế tiếp. Chưa có bằng chứng CI hosted hoặc triển khai production.
+Xem [trạng thái task](../.agent-state/tasks.json) để biết task đã hoàn tất. Phase 0 gồm BE-001/002/003/004/005/030 đã qua. BE-101 thêm schema/repository user, hash bcrypt và bootstrap an toàn; quality gate local qua, gồm Testcontainers PostGIS. BE-102 là task kế tiếp. Chưa có bằng chứng CI hosted hoặc triển khai production.

@@ -66,5 +66,16 @@
       "bash scripts/quality_gate.sh (clean worktree at 6ae8c46)"
     ],
     "updated_at": "2026-12-08T14:45:49+00:00"
+  },
+  "BE-101": {
+    "commit": "e6aa30f",
+    "evidence": "backend-java/docs/ojt/BE-101.md",
+    "result": "Local quality gate passed: 26 JUnit tests, 0 failures/errors, 1 skipped; PostGIS Testcontainers and BE-101 bootstrap integration passed. Separate Compose fresh DB script failed due Docker Desktop read-only network store.",
+    "status": "done",
+    "tests": [
+      "bash scripts/quality_gate.sh",
+      "./gradlew test --tests com.travelplanner.TravelPlannerApplicationTest --tests com.travelplanner.shared.error.ApiContractTest --tests com.travelplanner.auth.application.BootstrapUserServiceTest --tests com.travelplanner.auth.infrastructure.BootstrapUserRunnerTest"
+    ],
+    "updated_at": "2026-12-09T13:33:57+00:00"
   }
 }
